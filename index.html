@@ -62,7 +62,6 @@
       min-height: 100dvh;
     }
 
-    /* Header */
     .top-bar {
       display: flex;
       align-items: center;
@@ -89,8 +88,8 @@
     }
 
     .logo-circle img {
-      width: 132%;
-      height: 132%;
+      width: 115%;
+      height: 115%;
       object-fit: cover;
       object-position: center;
     }
@@ -107,7 +106,6 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      transition: opacity 0.2s;
     }
 
     .rate-pill span {
@@ -115,7 +113,6 @@
       font-weight: 600;
     }
 
-    /* Hero Balance */
     .hero-balance {
       margin-bottom: 24px;
       cursor: pointer;
@@ -149,7 +146,6 @@
       line-height: 1.1;
     }
 
-    /* Section Title */
     .section-header {
       display: flex;
       align-items: center;
@@ -171,7 +167,6 @@
       color: var(--text);
     }
 
-    /* Accounts Horizontal Scroll */
     .accounts-row {
       display: flex;
       gap: 10px;
@@ -188,7 +183,7 @@
       min-width: 132px;
       flex-shrink: 0;
       cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s;
+      transition: transform 0.15s ease;
     }
     .account-card:active { transform: scale(0.97); }
 
@@ -220,7 +215,6 @@
       font-weight: 700;
     }
 
-    /* Category Grid */
     .categories-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -265,7 +259,6 @@
       font-weight: 700;
     }
 
-    /* Recent Transactions List */
     .tx-list {
       display: flex;
       flex-direction: column;
@@ -326,7 +319,6 @@
     }
     .tx-amount.income { color: var(--success); }
 
-    /* Stats Page */
     .pill-tabs {
       display: flex;
       background: var(--surface);
@@ -345,7 +337,6 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
     }
 
     .pill-tab.active {
@@ -417,7 +408,6 @@
       background: var(--text-muted);
       border-radius: 8px;
       min-height: 6px;
-      transition: height 0.3s ease, background 0.2s;
     }
 
     .bar-col.selected .bar-fill {
@@ -458,7 +448,6 @@
       border-radius: 999px;
     }
 
-    /* Recurring & Settings Cards */
     .card-block {
       background: var(--surface);
       border-radius: 18px;
@@ -486,7 +475,6 @@
       color: var(--accent-inv);
     }
 
-    /* Floating Add Button */
     .fab-add {
       position: fixed;
       right: max(20px, calc((100vw - 440px) / 2 + 20px));
@@ -503,11 +491,9 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
       cursor: pointer;
       z-index: 40;
-      transition: transform 0.15s ease;
     }
     .fab-add:active { transform: scale(0.92); }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -542,7 +528,6 @@
       gap: 5px;
       padding: 4px 16px;
       cursor: pointer;
-      transition: color 0.2s;
     }
 
     .nav-btn.active {
@@ -560,7 +545,6 @@
       background: var(--text);
     }
 
-    /* Bottom Sheet Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -584,12 +568,6 @@
       padding: 20px 20px calc(28px + var(--safe-bottom));
       max-height: 88dvh;
       overflow-y: auto;
-      animation: slideUp 0.22s ease-out;
-    }
-
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
     }
 
     .sheet-handle {
@@ -627,7 +605,7 @@
       border: none;
       border-radius: 14px;
       padding: 13px 14px;
-      font-size: 16px; /* Prevents iOS auto-zoom */
+      font-size: 16px;
       outline: none;
     }
 
@@ -780,14 +758,15 @@
       income: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>'
     };
 
-    const FALLBACK_PORTRAIT_SVG = `<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="50" fill="#fff"/><path d="M26 46c-2-14 8-26 24-26s26 11 25 25c2 3 1 9-2 11-1-6-4-11-9-13-7 3-17 3-25 0-4 2-7 7-8 13-4-2-6-6-5-10z" fill="#000"/><path d="M33 48c0 14 7 25 17 25s17-11 17-25" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round"/><circle cx="43" cy="48" r="2.2" fill="#000"/><circle cx="57" cy="48" r="2.2" fill="#000"/><path d="M50 47v8l-3 1" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 62c3-2.5 15-2.5 18 0-3 2-15 2-18 0z" fill="#000"/><path d="M45 66c3 1.5 7 1.5 10 0" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/><circle cx="37" cy="55" r="1.2" fill="#000"/></svg>`;
+    function handleLogoError(imgEl) {
+      const wrap = imgEl.parentElement;
+      if (!wrap) return;
+      wrap.innerHTML = '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="50" fill="#fff"/><path d="M26 46c-2-14 8-26 24-26s26 11 25 25c2 3 1 9-2 11-1-6-4-11-9-13-7 3-17 3-25 0-4 2-7 7-8 13-4-2-6-6-5-10z" fill="#000"/><path d="M33 48c0 14 7 25 17 25s17-11 17-25" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round"/><circle cx="43" cy="48" r="2.2" fill="#000"/><circle cx="57" cy="48" r="2.2" fill="#000"/><path d="M50 47v8l-3 1" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 62c3-2.5 15-2.5 18 0-3 2-15 2-18 0z" fill="#000"/></svg>';
+    }
 
-    function renderLogoHTML(size = 36) {
-      return `
-        <div class="logo-circle" style="width:${size}px;height:${size}px;">
-          <img src="logo.png" alt="Logo" onerror="this.outerHTML=\`${FALLBACK_PORTRAIT_SVG.replace(/"/g, '&quot;')}\`" />
-        </div>
-      `;
+    function renderLogoHTML(size) {
+      const s = size || 36;
+      return '<div class="logo-circle" style="width:' + s + 'px;height:' + s + 'px;"><img src="logo.png" alt="Logo" onerror="handleLogoError(this)" /></div>';
     }
 
     function getSeedData() {
@@ -879,8 +858,8 @@
 
     let state = loadState();
     let currentTab = 'home';
-    let statsMode = 'expense'; // expense | income | all
-    let statsPeriod = 'month'; // month | year | all
+    let statsMode = 'expense';
+    let statsPeriod = 'month';
     let selectedMonthIdx = 5;
 
     function applyTheme() {
@@ -897,14 +876,15 @@
       return amount;
     }
 
-    function formatMoney(amount, currency = state.displayCurrency) {
-      const sym = currency === 'EUR' ? '€' : '₺';
+    function formatMoney(amount, currency) {
+      const curr = currency || state.displayCurrency;
+      const sym = curr === 'EUR' ? '€' : '₺';
       const val = Number(amount) || 0;
       const formatted = val.toLocaleString('tr-TR', {
-        minimumFractionDigits: currency === 'EUR' ? 2 : 0,
-        maximumFractionDigits: currency === 'EUR' ? 2 : 0
+        minimumFractionDigits: curr === 'EUR' ? 2 : 0,
+        maximumFractionDigits: curr === 'EUR' ? 2 : 0
       });
-      return currency === 'EUR' ? `${sym}${formatted}` : `${formatted} ${sym}`;
+      return curr === 'EUR' ? sym + formatted : formatted + ' ' + sym;
     }
 
     function toggleHeroCurrency() {
@@ -941,7 +921,6 @@
 
     function renderHome(app) {
       const totalAssets = state.accounts.reduce((sum, acc) => sum + toDisplayCurrency(acc.balance, acc.currency), 0);
-
       const monthExpenses = state.transactions.filter(t => t.type === 'expense' && isCurrentMonth(t.date));
       const totalMonthExpense = monthExpenses.reduce((sum, t) => sum + toDisplayCurrency(t.amount, t.currency), 0);
 
@@ -1049,7 +1028,6 @@
 
       const total = filtered.reduce((s, t) => s + toDisplayCurrency(t.amount, t.currency), 0);
 
-      // Build 6-month bar data
       const now = new Date();
       const months = [];
       for (let i = 5; i >= 0; i--) {
@@ -1068,7 +1046,6 @@
       }
       const maxBar = Math.max(...months.map(m => m.sum), 1);
 
-      // Category breakdown
       const catBreakdown = state.categories.map(cat => {
         const sum = filtered
           .filter(t => t.categoryId === cat.id)
@@ -1287,7 +1264,6 @@
       `;
     }
 
-    /* Modals */
     function openModal(html) {
       document.getElementById('modalContent').innerHTML = `<div class="sheet-handle"></div>${html}`;
       document.getElementById('modalBackdrop').classList.add('open');
@@ -1333,11 +1309,11 @@
     let draftTxSub = '';
     let draftTxAcc = '';
 
-    function openTxModal(defaultType = 'expense', presetCatId = '') {
-      draftTxType = defaultType;
-      draftTxCat = presetCatId || (state.categories[0]?.id || '');
+    function openTxModal(defaultType, presetCatId) {
+      draftTxType = defaultType || 'expense';
+      draftTxCat = presetCatId || (state.categories[0] ? state.categories[0].id : '');
       draftTxSub = '';
-      draftTxAcc = state.accounts[0]?.id || '';
+      draftTxAcc = state.accounts[0] ? state.accounts[0].id : '';
       renderTxModalForm();
     }
 
@@ -1526,12 +1502,11 @@
     }
 
     let draftAccCurrency = 'TRY';
-    let draftAccIcon = 'card';
 
-    function openAccountModal(accId = '') {
-      const existing = state.accounts.find(a => a.id === accId);
+    function openAccountModal(accId) {
+      const id = accId || '';
+      const existing = state.accounts.find(a => a.id === id);
       draftAccCurrency = existing ? existing.currency : 'TRY';
-      draftAccIcon = existing ? existing.icon : 'card';
 
       openModal(`
         <div class="sheet-title">${existing ? 'Hesabı Düzenle' : 'Yeni Hesap'}</div>
@@ -1550,8 +1525,8 @@
           <label class="form-label">Mevcut Bakiye</label>
           <input type="number" inputmode="decimal" id="accBalInput" value="${existing ? existing.balance : ''}" placeholder="0" />
         </div>
-        <button class="btn-full" onclick="saveAccount('${accId}')">Kaydet</button>
-        ${existing && state.accounts.length > 1 ? `<button class="btn-danger-outline" onclick="deleteAccount('${accId}')">Hesabı Sil</button>` : ''}
+        <button class="btn-full" onclick="saveAccount('${id}')">Kaydet</button>
+        ${existing && state.accounts.length > 1 ? `<button class="btn-danger-outline" onclick="deleteAccount('${id}')">Hesabı Sil</button>` : ''}
       `);
     }
 
@@ -1755,7 +1730,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `minimal-finans-yedek-${new Date().toISOString().split('T')[0]}.json`;
+      a.download = 'minimal-finans-yedek-' + new Date().toISOString().split('T')[0] + '.json';
       a.click();
       URL.revokeObjectURL(url);
     }
