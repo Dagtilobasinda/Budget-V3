@@ -2,263 +2,396 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Bütçe" />
-  <meta name="theme-color" content="#000000" />
-  <link rel="apple-touch-icon" href="logo.png" />
-  <link rel="icon" type="image/png" href="logo.png" />
-  <title>Minimal Finans</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Minimalist Finans — Quiet UI</title>
   <style>
     :root {
       --bg: #000000;
-      --surface: #0E0E0E;
-      --surface-elevated: #171717;
-      --text: #FFFFFF;
-      --text-muted: #777777;
-      --accent: #FFFFFF;
-      --accent-inv: #000000;
-      --danger: #FF5A5A;
-      --success: #4ADE80;
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --surface: #0e0e0e;
+      --surface-2: #171717;
+      --surface-3: #222222;
+      --text: #ffffff;
+      --text-muted: #7a7a7a;
+      --text-subtle: #4d4d4d;
+      --accent: #ffffff;
+      --accent-text: #000000;
+      --nav-bg: rgba(0, 0, 0, 0.92);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.92);
     }
 
-    body.light {
-      --bg: #FFFFFF;
-      --surface: #F4F4F5;
-      --surface-elevated: #E4E4E7;
-      --text: #09090B;
-      --text-muted: #71717A;
-      --accent: #09090B;
-      --accent-inv: #FFFFFF;
+    body.light-mode {
+      --bg: #f5f5f5;
+      --surface: #ffffff;
+      --surface-2: #eeeeee;
+      --surface-3: #e2e2e2;
+      --text: #0a0a0a;
+      --text-muted: #6e6e6e;
+      --text-subtle: #a3a3a3;
+      --accent: #0a0a0a;
+      --accent-text: #ffffff;
+      --nav-bg: rgba(245, 245, 245, 0.92);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
     }
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
       margin: 0;
       padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
     }
 
     html, body {
       background-color: var(--bg);
       color: var(--text);
-      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
       overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .tabular {
       font-variant-numeric: tabular-nums;
     }
 
-    .app-container {
-      max-width: 440px;
+    .app-shell {
+      max-width: 480px;
       margin: 0 auto;
-      padding: calc(16px + var(--safe-top)) 18px calc(110px + var(--safe-bottom));
-      min-height: 100dvh;
+      min-height: 100vh;
+      background-color: var(--bg);
+      padding-bottom: 120px;
+      position: relative;
     }
 
-    .top-bar {
+    /* Sticky Top Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 16px 20px 12px;
+    }
+
+    .header-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 24px;
-    }
-
-    .brand-wrap {
-      display: flex;
-      align-items: center;
       gap: 10px;
     }
 
-    .logo-circle {
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-mark {
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      overflow: hidden;
-      background: #FFFFFF;
+      background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      overflow: hidden;
     }
 
-    .logo-circle img {
-      width: 115%;
-      height: 115%;
-      object-fit: cover;
-      object-position: center;
+    .header-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .header-sub {
+      font-size: 11px;
+      color: var(--text-muted);
     }
 
     .rate-pill {
-      background: var(--surface);
-      color: var(--text-muted);
-      border: none;
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .rate-pill span {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .hero-balance {
-      margin-bottom: 24px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .hero-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 6px;
-    }
-
-    .currency-badge {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
       background: var(--surface);
-      color: var(--text);
-      font-size: 10px;
-      padding: 2px 7px;
+      border: none;
+      padding: 6px 11px;
       border-radius: 999px;
-      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
     }
 
-    .hero-amount {
-      font-size: 38px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
+    .rate-pill:hover {
+      color: var(--text);
+      background: var(--surface-2);
     }
 
-    .section-header {
+    /* View Containers */
+    .view-container {
+      padding: 8px 20px 24px;
+      display: none;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .view-container.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Quiet Hero Net Worth Card */
+    .assets-hero {
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 22px;
+    }
+
+    .hero-top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
-      margin-top: 24px;
+      margin-bottom: 8px;
+    }
+
+    .hero-caption {
+      font-size: 11px;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .currency-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .c-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--text-subtle);
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .c-dot.active {
+      background: var(--text);
+      transform: scale(1.25);
+    }
+
+    .hero-balance-trigger {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      user-select: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .hero-balance-trigger:active {
+      opacity: 0.7;
+    }
+
+    .hero-main-amount {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+    }
+
+    .hero-secondary-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 11px;
+      margin-top: 4px;
     }
 
     .section-title {
       font-size: 13px;
       font-weight: 600;
-      color: var(--text-muted);
-      letter-spacing: 0.02em;
+      color: var(--text);
+      letter-spacing: -0.01em;
     }
 
-    .section-total {
-      font-size: 13px;
-      font-weight: 600;
+    .section-action {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.15s ease;
+    }
+
+    .section-action:hover {
       color: var(--text);
     }
 
-    .accounts-row {
+    /* Horizontal Accounts Strip */
+    .accounts-scroll {
       display: flex;
       gap: 10px;
       overflow-x: auto;
       padding-bottom: 4px;
+      margin-bottom: 22px;
       scrollbar-width: none;
     }
-    .accounts-row::-webkit-scrollbar { display: none; }
+
+    .accounts-scroll::-webkit-scrollbar {
+      display: none;
+    }
 
     .account-card {
+      min-width: 134px;
+      flex-shrink: 0;
       background: var(--surface);
       border-radius: 18px;
-      padding: 14px 16px;
-      min-width: 132px;
-      flex-shrink: 0;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: background-color 0.15s ease, transform 0.12s ease;
     }
-    .account-card:active { transform: scale(0.97); }
 
-    .account-top {
+    .account-card:hover {
+      background: var(--surface-2);
+    }
+
+    .account-card:active {
+      transform: scale(0.97);
+    }
+
+    .acc-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
-      color: var(--text-muted);
     }
 
-    .account-curr-tag {
-      font-size: 11px;
+    .acc-badge {
+      font-size: 10px;
       font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--surface-2);
       color: var(--text-muted);
     }
 
-    .account-name {
+    .acc-name {
       font-size: 12px;
       color: var(--text-muted);
-      margin-bottom: 3px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .account-bal {
-      font-size: 16px;
+    .acc-balance {
+      font-size: 15px;
       font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
     }
 
+    /* Expense Categories Grid (Dynamic Opacity: 0.35 when 0, 1.0 when > 0) */
     .categories-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
+      margin-bottom: 24px;
     }
 
     .cat-card {
       background: var(--surface);
       border-radius: 18px;
-      padding: 14px 10px;
+      padding: 15px 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      text-align: center;
-      cursor: pointer;
-      transition: opacity 0.25s ease, transform 0.15s ease;
-    }
-    .cat-card:active { transform: scale(0.96); }
-    .cat-card.dimmed { opacity: 0.35; }
-
-    .cat-icon {
-      margin-bottom: 8px;
-      color: var(--text);
-      display: flex;
-      align-items: center;
       justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      text-align: center;
+      position: relative;
+      opacity: 1;
+      transition: opacity 0.28s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .cat-card.is-empty {
+      opacity: 0.35;
+    }
+
+    .cat-card:hover {
+      opacity: 1;
+      background: var(--surface-2);
+    }
+
+    .cat-card:active {
+      transform: scale(0.96);
     }
 
     .cat-name {
       font-size: 11px;
-      font-weight: 500;
       color: var(--text-muted);
-      margin-bottom: 4px;
-      width: 100%;
+      max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .cat-amount {
-      font-size: 13px;
-      font-weight: 700;
+    .cat-icon-wrap {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
     }
 
+    .cat-amount {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .cat-sub-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 9px;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      padding: 1px 5px;
+      border-radius: 99px;
+    }
+
+    /* Transaction List */
     .tx-list {
       display: flex;
       flex-direction: column;
@@ -272,8 +405,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
+      gap: 10px;
     }
 
     .tx-left {
@@ -283,11 +415,11 @@
       min-width: 0;
     }
 
-    .tx-icon-box {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: var(--surface-elevated);
+    .tx-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--surface-2);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -299,364 +431,523 @@
     }
 
     .tx-title {
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .tx-sub {
+    .tx-meta {
       font-size: 11px;
       color: var(--text-muted);
-      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .tx-amount {
-      font-size: 14px;
-      font-weight: 700;
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       flex-shrink: 0;
     }
-    .tx-amount.income { color: var(--success); }
 
-    .pill-tabs {
-      display: flex;
-      background: var(--surface);
-      padding: 4px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-    }
-
-    .pill-tab {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 8px 0;
-      border-radius: 999px;
+    .tx-val {
       font-size: 13px;
       font-weight: 600;
-      cursor: pointer;
     }
 
-    .pill-tab.active {
-      background: var(--accent);
-      color: var(--accent-inv);
-    }
-
-    .period-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .period-btn {
-      background: var(--surface);
-      color: var(--text-muted);
-      border: none;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .period-btn.active {
-      background: var(--surface-elevated);
+    .tx-val.income {
       color: var(--text);
     }
 
-    .stats-summary-card {
-      background: var(--surface);
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
+    .tx-val.expense {
+      color: var(--text-muted);
     }
 
-    .chart-box {
-      background: var(--surface);
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 18px;
-    }
-
-    .bars-wrap {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      height: 130px;
-      gap: 10px;
-      padding-top: 20px;
-    }
-
-    .bar-col {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
+    .tx-del-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-subtle);
+      display: inline-flex;
       align-items: center;
-      height: 100%;
-      justify-content: flex-end;
+      justify-content: center;
       cursor: pointer;
     }
 
-    .bar-fill {
-      width: 100%;
-      max-width: 28px;
-      background: var(--text-muted);
-      border-radius: 8px;
-      min-height: 6px;
+    .tx-del-btn:hover {
+      color: var(--text);
+      background: var(--surface-2);
     }
 
-    .bar-col.selected .bar-fill {
+    /* Segmented Controls */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      border-radius: 13px;
+      padding: 3px;
+      margin-bottom: 12px;
+    }
+
+    .segmented.two-col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
       background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
     }
 
-    .bar-label {
+    /* Stats & Recurring Cards */
+    .stats-summary-card {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .assets-label {
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dual-totals {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .total-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .total-currency-tag {
       font-size: 11px;
       color: var(--text-muted);
-      margin-top: 8px;
     }
 
-    .progress-item {
+    .total-amount {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .stats-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--surface-2);
+    }
+
+    .progress-row {
       background: var(--surface);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 15px;
+      padding: 13px;
       margin-bottom: 8px;
     }
 
     .progress-top {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      font-size: 13px;
-      font-weight: 600;
       margin-bottom: 8px;
+      font-size: 12px;
     }
 
     .progress-track {
+      width: 100%;
       height: 5px;
-      background: var(--surface-elevated);
-      border-radius: 999px;
+      background: var(--surface-2);
+      border-radius: 99px;
       overflow: hidden;
     }
 
     .progress-fill {
       height: 100%;
       background: var(--accent);
-      border-radius: 999px;
+      border-radius: 99px;
+      transition: width 0.3s ease;
     }
 
-    .card-block {
+    .chart-card {
       background: var(--surface);
       border-radius: 18px;
-      padding: 14px 16px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+
+    .bar-chart-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      height: 140px;
+      padding-top: 20px;
+      border-bottom: 1px solid var(--surface-2);
+    }
+
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: pointer;
+    }
+
+    .bar-stick {
+      width: 100%;
+      max-width: 28px;
+      min-height: 4px;
+      background: var(--surface-3);
+      border-radius: 6px 6px 0 0;
+      transition: height 0.25s ease, background-color 0.15s ease;
+    }
+
+    .bar-col.selected .bar-stick,
+    .bar-col:hover .bar-stick {
+      background: var(--accent);
+    }
+
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .bar-label {
+      flex: 1;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Recurring Cards */
+    .rec-card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 14px;
       margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rec-card.paused {
+      opacity: 0.4;
+    }
+
+    .rec-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+    }
+
+    .rec-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--surface-2);
     }
 
     .btn-mini {
-      background: var(--surface-elevated);
-      color: var(--text);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 8px;
       border: none;
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--text);
       cursor: pointer;
     }
 
     .btn-mini.primary {
       background: var(--accent);
-      color: var(--accent-inv);
+      color: var(--accent-text);
     }
 
+    /* Settings */
+    .settings-group {
+      background: var(--surface);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .settings-row {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--surface-2);
+    }
+
+    .settings-row:last-child {
+      border-bottom: none;
+    }
+
+    .settings-row.clickable {
+      cursor: pointer;
+    }
+
+    .settings-row.clickable:hover {
+      background: var(--surface-2);
+    }
+
+    /* FIXED FLOATING ACTION BUTTON (+) */
     .fab-add {
       position: fixed;
-      right: max(20px, calc((100vw - 440px) / 2 + 20px));
-      bottom: calc(78px + var(--safe-bottom));
+      bottom: 76px;
+      right: 20px;
+      z-index: 60;
       width: 54px;
       height: 54px;
       border-radius: 50%;
-      background: var(--accent);
-      color: var(--accent-inv);
       border: none;
+      background: var(--accent);
+      color: var(--accent-text);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
       cursor: pointer;
-      z-index: 40;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+      transition: transform 0.15s ease;
     }
-    .fab-add:active { transform: scale(0.92); }
 
+    .fab-add:active {
+      transform: scale(0.92);
+    }
+
+    /* FIXED BOTTOM NAVIGATION BAR (ICON ONLY) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(0, 0, 0, 0.88);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      padding: 12px 0 calc(12px + var(--safe-bottom));
-      z-index: 35;
-    }
-
-    body.light .bottom-nav {
-      background: rgba(255, 255, 255, 0.9);
+      z-index: 50;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: center;
     }
 
     .bottom-nav-inner {
-      max-width: 440px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
+      width: 100%;
+      max-width: 480px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 12px 8px 16px;
     }
 
-    .nav-btn {
+    .nav-item {
       background: none;
       border: none;
-      color: var(--text-muted);
+      color: #555555;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 5px;
-      padding: 4px 16px;
       cursor: pointer;
+      padding: 4px 0;
+      transition: color 0.15s ease, transform 0.12s ease;
     }
 
-    .nav-btn.active {
-      color: var(--text);
+    .nav-item:active {
+      transform: scale(0.92);
     }
 
-    .nav-dot {
+    .nav-item .nav-dot {
       width: 4px;
       height: 4px;
       border-radius: 50%;
       background: transparent;
+      transition: background-color 0.15s ease;
     }
 
-    .nav-btn.active .nav-dot {
+    .nav-item.active {
+      color: var(--text);
+    }
+
+    .nav-item.active .nav-dot {
       background: var(--text);
     }
 
+    /* Bottom Sheet Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 80;
       display: none;
       align-items: flex-end;
       justify-content: center;
-      z-index: 60;
+      backdrop-filter: blur(4px);
     }
 
     .modal-backdrop.open {
       display: flex;
     }
 
-    .sheet {
-      background: var(--surface);
+    .bottom-sheet {
       width: 100%;
-      max-width: 440px;
-      border-radius: 26px 26px 0 0;
-      padding: 20px 20px calc(28px + var(--safe-bottom));
-      max-height: 88dvh;
+      max-width: 480px;
+      max-height: 90vh;
       overflow-y: auto;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 16px 20px 30px;
+      box-shadow: var(--shadow);
+      animation: sheetUp 0.2s ease;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(28px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
     }
 
     .sheet-handle {
-      width: 36px;
+      width: 38px;
       height: 4px;
-      border-radius: 999px;
-      background: var(--surface-elevated);
-      margin: 0 auto 18px;
+      border-radius: 99px;
+      background: var(--surface-3);
+      margin: 0 auto 14px;
     }
 
-    .sheet-title {
-      font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 16px;
+    .sheet-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      margin-bottom: 14px;
     }
 
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Form Controls */
     .form-group {
-      margin-bottom: 14px;
+      margin-bottom: 13px;
     }
 
     .form-label {
       display: block;
-      font-size: 12px;
+      font-size: 11px;
       color: var(--text-muted);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
-    input, select {
+    .form-input, .form-select {
       width: 100%;
-      background: var(--surface-elevated);
-      color: var(--text);
+      background: var(--surface-2);
       border: none;
-      border-radius: 14px;
-      padding: 13px 14px;
-      font-size: 16px;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 14px;
+      font-family: inherit;
       outline: none;
     }
 
-    .btn-full {
-      width: 100%;
-      background: var(--accent);
-      color: var(--accent-inv);
-      border: none;
-      border-radius: 16px;
-      padding: 15px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 8px;
+    .form-input:focus, .form-select:focus {
+      background: var(--surface-3);
     }
 
-    .btn-danger-outline {
+    .amount-input-box {
+      display: flex;
+      align-items: center;
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .amount-symbol {
+      font-size: 22px;
+      font-weight: 700;
+      margin-right: 8px;
+      color: var(--text);
+    }
+
+    .amount-input-box input {
       width: 100%;
       background: transparent;
-      color: var(--danger);
       border: none;
-      padding: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 6px;
+      color: var(--text);
+      font-size: 24px;
+      font-weight: 700;
+      outline: none;
     }
 
-    .chip-row {
+    .pill-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
 
-    .chip {
-      background: var(--surface-elevated);
-      color: var(--text-muted);
+    .choice-pill {
+      padding: 6px 12px;
+      border-radius: 99px;
       border: none;
-      padding: 8px 13px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 500;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 12px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    .chip.selected {
+    .choice-pill.active {
       background: var(--accent);
-      color: var(--accent-inv);
+      color: var(--accent-text);
       font-weight: 600;
     }
 
@@ -666,1100 +957,2134 @@
       gap: 8px;
     }
 
-    .icon-opt {
-      background: var(--surface-elevated);
-      color: var(--text-muted);
-      border: none;
+    .icon-option {
+      aspect-ratio: 1;
       border-radius: 12px;
-      height: 44px;
+      border: none;
+      background: var(--surface-2);
+      color: var(--text-muted);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
     }
 
-    .icon-opt.selected {
+    .icon-option.active {
       background: var(--accent);
-      color: var(--accent-inv);
+      color: var(--accent-text);
     }
 
-    .action-tile {
-      background: var(--surface-elevated);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 10px;
+    .btn-primary-full {
+      width: 100%;
+      padding: 13px;
+      border-radius: 13px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-secondary-full {
+      width: 100%;
+      padding: 11px;
+      border-radius: 13px;
+      border: none;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .inline-add-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 99px;
+      z-index: 100;
+      transition: transform 0.22s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
     }
 
     .empty-state {
       text-align: center;
+      padding: 24px 14px;
       color: var(--text-muted);
-      font-size: 13px;
-      padding: 28px 12px;
+      font-size: 12px;
+      background: var(--surface);
+      border-radius: 16px;
     }
   </style>
 </head>
 <body>
-  <div class="app-container" id="app"></div>
+  <div id="toast" class="toast">İşlem tamamlandı</div>
 
-  <button class="fab-add" id="fabBtn" aria-label="Ekle" onclick="openQuickMenu()">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  <div class="app-shell">
+    <!-- Sticky Header -->
+    <header class="top-header">
+      <div class="header-row">
+        <div class="brand-group">
+          <div class="brand-mark" aria-label="Uygulama Logosu">
+            <svg width="36" height="36" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="60" fill="#FFFFFF"/>
+              <path d="M35 66C29 69 27 76 32 79C30 83 34 86 39 84" fill="#0A0A0A"/>
+              <path d="M85 65C91 68 92 75 87 78C89 82 85 85 80 83" fill="#0A0A0A"/>
+              <path d="M36 63C31 59 31 50 36 45C35 37 42 29 52 28C57 23 67 24 72 29C81 29 88 36 86 45C91 50 90 59 84 64C83 56 80 48 74 44C69 47 62 47 56 44C49 48 41 47 38 55C37 58 36 60 36 63Z" fill="#0A0A0A"/>
+              <path d="M47 35C52 32 58 32 63 35" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+              <path d="M68 36C73 36 77 39 79 43" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+              <path d="M39 58C39 77 48 92 60 92C72 92 81 77 81 58" stroke="#0A0A0A" stroke-width="3.4" stroke-linecap="round"/>
+              <path d="M39 62C33 61 31 67 33 73C35 77 38 78 40 76" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3" stroke-linecap="round"/>
+              <path d="M37 67C35.5 67 35 69.5 36.5 71" stroke="#0A0A0A" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M34.5 76.5C33.2 78 33.6 80.6 35.5 81.2C37.4 81.8 39 80 38.4 78.2" stroke="#0A0A0A" stroke-width="2.3" stroke-linecap="round"/>
+              <path d="M81 62C86 61 88 67 86 73C84 77 81 78 79 76" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3" stroke-linecap="round"/>
+              <path d="M45 53C48 51 52 51 55 52.5" stroke="#0A0A0A" stroke-width="3" stroke-linecap="round"/>
+              <path d="M65 52.5C68 51 72 51 75 53" stroke="#0A0A0A" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="50.5" cy="59.5" r="2.7" fill="#0A0A0A"/>
+              <circle cx="69.5" cy="59.5" r="2.7" fill="#0A0A0A"/>
+              <circle cx="43.5" cy="68.5" r="1.4" fill="#0A0A0A"/>
+              <path d="M60 56V67.5C60 69.2 61.5 70 63.2 69.5" stroke="#0A0A0A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M49 77.5C51.5 73.5 57.5 73.5 60 75.5C62.5 73.5 68.5 73.5 71 77.5C68 78.8 63.5 78.2 60 77.3C56.5 78.2 52 78.8 49 77.5Z" fill="#0A0A0A" stroke="#0A0A0A" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M54.5 82.5C57.5 84.5 62.5 84.5 65.5 82.5" stroke="#0A0A0A" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="header-title" id="header-page-title">Ana Sayfa</div>
+          </div>
+        </div>
+
+        <button type="button" class="rate-pill tabular" id="btn-rate-pill" title="Kuru Güncelle">
+          <span id="live-rate-text">1 € = 38,50 ₺</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: ANA SAYFA ==================== -->
+    <main id="view-home" class="view-container active">
+      <section class="assets-hero">
+        <div class="hero-top-row">
+          <span class="hero-caption">
+            <span id="hero-currency-label">Toplam Varlık (₺)</span>
+            <span class="currency-dots">
+              <span class="c-dot active" id="dot-try"></span>
+              <span class="c-dot" id="dot-eur"></span>
+            </span>
+          </span>
+          <span class="header-sub tabular" id="account-count-badge">4 Hesap</span>
+        </div>
+        <div class="hero-balance-trigger" id="btn-toggle-hero-currency" title="₺ / € görünümü arasında geçiş yap">
+          <div class="hero-main-amount tabular" id="hero-primary-balance">₺ 0,00</div>
+          <div class="hero-secondary-hint tabular" id="hero-secondary-balance">≈ € 0,00 · ₺ / € değiştir</div>
+        </div>
+      </section>
+
+      <div class="section-head">
+        <h2 class="section-title">Hesaplar</h2>
+        <button type="button" class="section-action" id="btn-manage-accounts">Düzenle</button>
+      </div>
+      <div class="accounts-scroll" id="accounts-strip"></div>
+
+      <div class="section-head">
+        <h2 class="section-title">Kategoriler <span class="header-sub tabular" id="home-month-expense-sub"></span></h2>
+        <button type="button" class="section-action" id="btn-open-new-cat">+ Ekle</button>
+      </div>
+      <div class="categories-grid" id="categories-grid"></div>
+
+      <div class="section-head">
+        <h2 class="section-title">Son İşlemler</h2>
+        <button type="button" class="section-action" id="btn-see-all-stats">Tümü</button>
+      </div>
+      <div class="tx-list" id="recent-tx-list"></div>
+    </main>
+
+    <!-- ==================== TAB 2: İSTATİSTİK ==================== -->
+    <main id="view-stats" class="view-container">
+      <div class="segmented" id="stats-type-seg">
+        <button type="button" class="seg-btn active" data-val="expense">Giderler</button>
+        <button type="button" class="seg-btn" data-val="income">Gelirler</button>
+        <button type="button" class="seg-btn" data-val="all">İşlemler</button>
+      </div>
+
+      <div class="segmented" id="stats-period-seg">
+        <button type="button" class="seg-btn active" data-val="month">Bu Ay</button>
+        <button type="button" class="seg-btn" data-val="year">Bu Yıl</button>
+        <button type="button" class="seg-btn" data-val="all">Tümü</button>
+      </div>
+
+      <div class="stats-summary-card">
+        <div class="assets-label">
+          <span id="stats-summary-label">Dönem Toplamı</span>
+          <span class="tabular" id="stats-rate-hint">1 € = 38,50 ₺</span>
+        </div>
+        <div class="dual-totals">
+          <div class="total-box">
+            <span class="total-currency-tag">TL Karşılığı</span>
+            <span class="total-amount tabular" id="stats-total-try">₺ 0,00</span>
+          </div>
+          <div class="total-box">
+            <span class="total-currency-tag">Euro Karşılığı</span>
+            <span class="total-amount tabular" id="stats-total-eur">€ 0,00</span>
+          </div>
+        </div>
+        <div class="stats-grid-2">
+          <div>
+            <div class="total-currency-tag">Net Nakit Akışı (₺)</div>
+            <div class="acc-balance tabular" id="stats-net-try">₺ 0,00</div>
+          </div>
+          <div>
+            <div class="total-currency-tag">Net Nakit Akışı (€)</div>
+            <div class="acc-balance tabular" id="stats-net-eur">€ 0,00</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="stats-breakdown-wrap">
+        <div class="section-head">
+          <h2 class="section-title">Kategori Dağılımı</h2>
+        </div>
+        <div id="stats-category-bars"></div>
+
+        <div class="chart-card">
+          <div class="section-head" style="margin-bottom:4px;">
+            <h3 class="section-title">Son 6 Ay Grafiği</h3>
+            <span class="header-sub tabular" id="chart-selected-readout">Ay seçin</span>
+          </div>
+          <div class="bar-chart-wrap" id="stats-bar-chart"></div>
+          <div class="bar-labels" id="stats-bar-labels"></div>
+        </div>
+      </div>
+
+      <div id="stats-tx-list-wrap" style="display:none;">
+        <div class="section-head">
+          <h2 class="section-title">Dönem İşlemleri</h2>
+        </div>
+        <div class="tx-list" id="stats-transactions-list"></div>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 3: DÜZENLİ ÖDEMELER ==================== -->
+    <main id="view-recurring" class="view-container">
+      <div class="stats-summary-card">
+        <div class="assets-label">
+          <span>Aylık Sabit Gider Yükü</span>
+          <button type="button" class="section-action" id="btn-open-rec-modal">+ Düzenli Ödeme</button>
+        </div>
+        <div class="dual-totals">
+          <div class="total-box">
+            <span class="total-currency-tag">Aylık Toplam (₺)</span>
+            <span class="total-amount tabular" id="rec-monthly-try">₺ 0,00</span>
+          </div>
+          <div class="total-box">
+            <span class="total-currency-tag">Aylık Toplam (€)</span>
+            <span class="total-amount tabular" id="rec-monthly-eur">€ 0,00</span>
+          </div>
+        </div>
+        <div class="stats-grid-2">
+          <div>
+            <div class="total-currency-tag">Yıllık Tahmini (₺)</div>
+            <div class="acc-balance tabular" id="rec-yearly-try">₺ 0,00</div>
+          </div>
+          <div>
+            <div class="total-currency-tag">Yıllık Tahmini (€)</div>
+            <div class="acc-balance tabular" id="rec-yearly-eur">€ 0,00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2 class="section-title">Abonelikler & Sabit Ödemeler</h2>
+        <span class="header-sub" id="rec-active-count">0 Aktif</span>
+      </div>
+      <div id="recurring-list"></div>
+    </main>
+
+    <!-- ==================== TAB 4: AYARLAR ==================== -->
+    <main id="view-settings" class="view-container">
+      <div class="section-head">
+        <h2 class="section-title">Kur & Görünüm</h2>
+      </div>
+      <div class="settings-group">
+        <div class="settings-row clickable" id="settings-rate-row">
+          <div>
+            <div class="tx-title">Canlı Euro / TL Kuru</div>
+            <div class="tx-meta">Varlık ve istatistik dönüşümlerinde kullanılır</div>
+          </div>
+          <span class="acc-badge tabular" id="settings-rate-badge">1 € = 38,50 ₺</span>
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <div class="tx-title">Tema Görünümü</div>
+            <div class="tx-meta">AMOLED Siyah veya Aydınlık mod</div>
+          </div>
+          <button type="button" class="btn-mini" id="btn-toggle-theme">Koyu Mod</button>
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <div class="tx-title">Hafta Başlangıcı</div>
+            <div class="tx-meta">Takvim ve dönem hesaplaması</div>
+          </div>
+          <button type="button" class="btn-mini" id="btn-toggle-week">Pazartesi</button>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2 class="section-title">Kategoriler & Alt Kategoriler</h2>
+        <button type="button" class="section-action" id="settings-add-cat-btn">+ Yeni Kategori</button>
+      </div>
+      <div class="settings-group" id="settings-categories-list"></div>
+
+      <div class="section-head">
+        <h2 class="section-title">Veri Yedekleme & Gizlilik</h2>
+      </div>
+      <div class="settings-group">
+        <div class="settings-row clickable" id="btn-export-json">
+          <div>
+            <div class="tx-title">Verileri Dışa Aktar (JSON)</div>
+            <div class="tx-meta">Tüm hesap, kategori ve işlemleri yedekle</div>
+          </div>
+          <span class="acc-badge">İndir</span>
+        </div>
+
+        <label class="settings-row clickable" for="import-json-input">
+          <div>
+            <div class="tx-title">Yedekten Geri Yükle (JSON)</div>
+            <div class="tx-meta">Daha önce indirilen yedek dosyasını seç</div>
+          </div>
+          <span class="acc-badge">Yükle</span>
+          <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;" />
+        </label>
+
+        <div class="settings-row clickable" id="btn-load-sample">
+          <div>
+            <div class="tx-title">6 Aylık Örnek Verileri Yükle</div>
+            <div class="tx-meta">Demo ₺/€ hesapları ve örnek harcamaları geri getir</div>
+          </div>
+          <span class="acc-badge">Demo</span>
+        </div>
+
+        <div class="settings-row clickable" id="btn-reset-all">
+          <div>
+            <div class="tx-title">Tüm Verileri Sıfırla</div>
+            <div class="tx-meta">Cihazdaki tüm kayıtları kalıcı olarak temizle</div>
+          </div>
+          <span class="acc-badge">Sıfırla</span>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2 class="section-title">Hakkında</h2>
+      </div>
+      <div class="settings-group">
+        <div class="settings-row">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="brand-mark" style="width:44px; height:44px;">
+              <svg width="44" height="44" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="60" cy="60" r="60" fill="#FFFFFF"/>
+                <path d="M35 66C29 69 27 76 32 79C30 83 34 86 39 84" fill="#0A0A0A"/>
+                <path d="M85 65C91 68 92 75 87 78C89 82 85 85 80 83" fill="#0A0A0A"/>
+                <path d="M36 63C31 59 31 50 36 45C35 37 42 29 52 28C57 23 67 24 72 29C81 29 88 36 86 45C91 50 90 59 84 64C83 56 80 48 74 44C69 47 62 47 56 44C49 48 41 47 38 55C37 58 36 60 36 63Z" fill="#0A0A0A"/>
+                <path d="M47 35C52 32 58 32 63 35" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                <path d="M68 36C73 36 77 39 79 43" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                <path d="M39 58C39 77 48 92 60 92C72 92 81 77 81 58" stroke="#0A0A0A" stroke-width="3.4" stroke-linecap="round"/>
+                <path d="M39 62C33 61 31 67 33 73C35 77 38 78 40 76" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3" stroke-linecap="round"/>
+                <path d="M37 67C35.5 67 35 69.5 36.5 71" stroke="#0A0A0A" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M34.5 76.5C33.2 78 33.6 80.6 35.5 81.2C37.4 81.8 39 80 38.4 78.2" stroke="#0A0A0A" stroke-width="2.3" stroke-linecap="round"/>
+                <path d="M81 62C86 61 88 67 86 73C84 77 81 78 79 76" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3" stroke-linecap="round"/>
+                <path d="M45 53C48 51 52 51 55 52.5" stroke="#0A0A0A" stroke-width="3" stroke-linecap="round"/>
+                <path d="M65 52.5C68 51 72 51 75 53" stroke="#0A0A0A" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="50.5" cy="59.5" r="2.7" fill="#0A0A0A"/>
+                <circle cx="69.5" cy="59.5" r="2.7" fill="#0A0A0A"/>
+                <circle cx="43.5" cy="68.5" r="1.4" fill="#0A0A0A"/>
+                <path d="M60 56V67.5C60 69.2 61.5 70 63.2 69.5" stroke="#0A0A0A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M49 77.5C51.5 73.5 57.5 73.5 60 75.5C62.5 73.5 68.5 73.5 71 77.5C68 78.8 63.5 78.2 60 77.3C56.5 78.2 52 78.8 49 77.5Z" fill="#0A0A0A" stroke="#0A0A0A" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M54.5 82.5C57.5 84.5 62.5 84.5 65.5 82.5" stroke="#0A0A0A" stroke-width="2.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="tx-title">Minimalist Finans Takip</div>
+              <div class="tx-meta">Quiet UI · Tamamen cihazınızda saklanır</div>
+            </div>
+          </div>
+          <span class="acc-badge">v4.0</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- FIXED FLOATING ACTION BUTTON (+) -->
+  <button type="button" class="fab-add" id="btn-open-tx-modal" title="Hızlı Ekle" aria-label="Hızlı Ekle">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"/>
+      <line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
   </button>
 
-  <nav class="bottom-nav">
+  <!-- FIXED BOTTOM NAVIGATION BAR (ICON ONLY) -->
+  <nav class="bottom-nav" aria-label="Alt Menü">
     <div class="bottom-nav-inner">
-      <button class="nav-btn active" data-tab="home" onclick="switchTab('home')" aria-label="Ana Sayfa">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+      <button type="button" class="nav-item active" data-tab="home" aria-label="Ana Sayfa">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
         <span class="nav-dot"></span>
       </button>
-      <button class="nav-btn" data-tab="stats" onclick="switchTab('stats')" aria-label="İstatistikler">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <button type="button" class="nav-item" data-tab="stats" aria-label="İstatistikler">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"/>
+          <line x1="12" y1="20" x2="12" y2="4"/>
+          <line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
         <span class="nav-dot"></span>
       </button>
-      <button class="nav-btn" data-tab="recurring" onclick="switchTab('recurring')" aria-label="Düzenli Ödemeler">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <button type="button" class="nav-item" data-tab="recurring" aria-label="Düzenli Ödemeler">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
         <span class="nav-dot"></span>
       </button>
-      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')" aria-label="Ayarlar">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <button type="button" class="nav-item" data-tab="settings" aria-label="Ayarlar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
         <span class="nav-dot"></span>
       </button>
     </div>
   </nav>
 
-  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBg(event)">
-    <div class="sheet" id="modalContent"></div>
+  <!-- ==================== MODAL 1: CANLI KUR GÜNCELLE ==================== -->
+  <div class="modal-backdrop" id="modal-rate">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title">Canlı Euro / TL Kuru</h3>
+        <button type="button" class="icon-btn" data-close="modal-rate">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="input-eur-rate">1 Euro (€) Kaç Türk Lirası (₺)?</label>
+        <div class="amount-input-box">
+          <span class="amount-symbol">₺</span>
+          <input type="number" step="0.01" min="0.01" id="input-eur-rate" placeholder="38.50" />
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Hızlı Kur Seçimi</div>
+        <div class="pill-row" id="quick-rate-pills">
+          <button type="button" class="choice-pill" data-rate="37.50">37,50 ₺</button>
+          <button type="button" class="choice-pill" data-rate="38.50">38,50 ₺</button>
+          <button type="button" class="choice-pill" data-rate="39.20">39,20 ₺</button>
+          <button type="button" class="choice-pill" data-rate="40.00">40,00 ₺</button>
+        </div>
+      </div>
+      <button type="button" class="btn-primary-full" id="btn-save-rate">Kuru Kaydet ve Hesapla</button>
+    </div>
   </div>
 
-  <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="handleImportFile(event)" />
+  <!-- ==================== MODAL 2: UNIFIED QUICK ADD (+) ==================== -->
+  <div class="modal-backdrop" id="modal-tx">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title" id="fab-sheet-title">Hızlı Ekle</h3>
+        <button type="button" class="icon-btn" data-close="modal-tx">✕</button>
+      </div>
+
+      <!-- Mode Switcher: İşlem / Yeni Hesap / Yeni Kategori -->
+      <div class="segmented" id="fab-mode-seg">
+        <button type="button" class="seg-btn active" data-mode="tx">İşlem</button>
+        <button type="button" class="seg-btn" data-mode="account">Yeni Hesap</button>
+        <button type="button" class="seg-btn" data-mode="category">Yeni Kategori</button>
+      </div>
+
+      <!-- Sub-panel A: Transaction -->
+      <div id="fab-panel-tx">
+        <div class="segmented two-col" id="tx-type-seg">
+          <button type="button" class="seg-btn active" data-val="expense">Gider (-)</button>
+          <button type="button" class="seg-btn" data-val="income">Gelir (+)</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="tx-amount-input">Tutar (Seçili hesabın para biriminde)</label>
+          <div class="amount-input-box">
+            <span class="amount-symbol" id="tx-currency-symbol">₺</span>
+            <input type="number" step="0.01" min="0.01" id="tx-amount-input" placeholder="0,00" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Hesap Seçin</label>
+          <div class="pill-row" id="tx-account-pills"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Kategori</label>
+          <div class="pill-row" id="tx-category-pills"></div>
+        </div>
+
+        <div class="form-group" id="tx-subcat-group" style="display:none;">
+          <label class="form-label">Alt Kategori (Opsiyonel)</label>
+          <div class="pill-row" id="tx-subcat-pills"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="tx-note-input">Not / Açıklama</label>
+          <input type="text" class="form-input" id="tx-note-input" placeholder="Örn: Haftalık market alışverişi" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="tx-date-input">Tarih</label>
+          <input type="date" class="form-input" id="tx-date-input" />
+        </div>
+
+        <button type="button" class="btn-primary-full" id="btn-save-tx">İşlemi Kaydet</button>
+      </div>
+
+      <!-- Sub-panel B: Quick New Account -->
+      <div id="fab-panel-account" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="fab-acc-name">Hesap Adı (Gerçek banka bilgisi girmeyin)</label>
+          <input type="text" class="form-input" id="fab-acc-name" placeholder="Örn: Yatırım Hesabı, Euro Cüzdan" />
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;" class="form-group">
+          <div>
+            <label class="form-label">Para Birimi</label>
+            <div class="segmented two-col" id="fab-acc-currency-seg" style="margin-bottom:0;">
+              <button type="button" class="seg-btn active" data-val="TRY">₺ TRY</button>
+              <button type="button" class="seg-btn" data-val="EUR">€ EUR</button>
+            </div>
+          </div>
+          <div>
+            <label class="form-label" for="fab-acc-balance">Başlangıç Bakiyesi</label>
+            <input type="number" step="0.01" class="form-input" id="fab-acc-balance" placeholder="0,00" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Hesap İkonu</label>
+          <div class="icon-picker-grid" id="fab-acc-icon-grid"></div>
+        </div>
+
+        <button type="button" class="btn-primary-full" id="btn-fab-save-account">Hesabı Oluştur</button>
+      </div>
+
+      <!-- Sub-panel C: Quick New Category -->
+      <div id="fab-panel-category" style="display:none;">
+        <div class="segmented two-col" id="fab-cat-type-seg">
+          <button type="button" class="seg-btn active" data-val="expense">Gider Kategorisi</button>
+          <button type="button" class="seg-btn" data-val="income">Gelir Kategorisi</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fab-cat-name">Kategori Adı</label>
+          <input type="text" class="form-input" id="fab-cat-name" placeholder="Örn: Evcil Hayvan, Spor, Kitap" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fab-cat-subs">Alt Kategoriler (Virgülle ayırın - opsiyonel)</label>
+          <input type="text" class="form-input" id="fab-cat-subs" placeholder="Örn: Mama, Veteriner" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">İkon Seçin</label>
+          <div class="icon-picker-grid" id="fab-cat-icon-grid"></div>
+        </div>
+
+        <button type="button" class="btn-primary-full" id="btn-fab-save-cat">Kategoriyi Oluştur</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: KATEGORİ DETAY & ALT KATEGORİLER ==================== -->
+  <div class="modal-backdrop" id="modal-cat-detail">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="cat-icon-wrap" id="detail-cat-icon"></div>
+          <div>
+            <h3 class="sheet-title" id="detail-cat-name">Kategori</h3>
+            <div class="header-sub tabular" id="detail-cat-total">Toplam: ₺ 0,00</div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" data-close="modal-cat-detail">✕</button>
+      </div>
+
+      <div class="form-group">
+        <div class="form-label">Alt Kategoriler (Filtrelemek için dokunun)</div>
+        <div class="pill-row" id="detail-subcat-pills"></div>
+        <div class="inline-add-row">
+          <input type="text" class="form-input" id="input-new-subcat" placeholder="+ Alt Kategori Ekle (Örn: Kasap)" />
+          <button type="button" class="btn-mini primary" id="btn-add-subcat">+ Ekle</button>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <span class="section-title">Kategori İşlemleri</span>
+        <button type="button" class="section-action" id="btn-add-tx-in-cat">+ Harcama Ekle</button>
+      </div>
+      <div class="tx-list" id="detail-cat-tx-list"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: HESAPLARI DÜZENLE ==================== -->
+  <div class="modal-backdrop" id="modal-accounts">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title">Hesaplarım (₺ & €)</h3>
+        <button type="button" class="icon-btn" data-close="modal-accounts">✕</button>
+      </div>
+
+      <div id="manage-accounts-list" style="margin-bottom:16px;"></div>
+
+      <div style="border-top:1px solid var(--surface-2); padding-top:14px;">
+        <h4 class="section-title" id="acc-form-heading" style="margin-bottom:10px;">Yeni Sanal Hesap Ekle</h4>
+        <input type="hidden" id="edit-acc-id" value="" />
+
+        <div class="form-group">
+          <label class="form-label" for="input-acc-name">Hesap Adı (Gerçek banka bilgisi girmeyin)</label>
+          <input type="text" class="form-input" id="input-acc-name" placeholder="Örn: Euro Birikim, Nakit Cüzdan" />
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;" class="form-group">
+          <div>
+            <label class="form-label">Para Birimi</label>
+            <div class="segmented two-col" id="acc-currency-seg" style="margin-bottom:0;">
+              <button type="button" class="seg-btn active" data-val="TRY">₺ TRY</button>
+              <button type="button" class="seg-btn" data-val="EUR">€ EUR</button>
+            </div>
+          </div>
+          <div>
+            <label class="form-label" for="input-acc-balance">Bakiye</label>
+            <input type="number" step="0.01" class="form-input" id="input-acc-balance" placeholder="0,00" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Hesap İkonu</label>
+          <div class="icon-picker-grid" id="acc-icon-grid"></div>
+        </div>
+
+        <button type="button" class="btn-primary-full" id="btn-save-account">Hesabı Kaydet</button>
+        <button type="button" class="btn-secondary-full" id="btn-cancel-edit-acc" style="display:none;">Düzenlemeyi İptal Et</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: YENİ DÜZENLİ ÖDEME ==================== -->
+  <div class="modal-backdrop" id="modal-recurring">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title">Yeni Düzenli Ödeme</h3>
+        <button type="button" class="icon-btn" data-close="modal-recurring">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="rec-title-input">Abonelik / Ödeme Adı</label>
+        <input type="text" class="form-input" id="rec-title-input" placeholder="Örn: Ev Kirası, Bulut Depolama, Spor" />
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;" class="form-group">
+        <div>
+          <label class="form-label" for="rec-amount-input">Tutar</label>
+          <input type="number" step="0.01" min="0.01" class="form-input" id="rec-amount-input" placeholder="0,00" />
+        </div>
+        <div>
+          <label class="form-label">Periyot</label>
+          <select class="form-select" id="rec-cycle-select">
+            <option value="monthly">Aylık</option>
+            <option value="weekly">Haftalık</option>
+            <option value="yearly">Yıllık</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Ödeme Hesabı (Para birimi hesaptan alınır)</label>
+        <select class="form-select" id="rec-account-select"></select>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;" class="form-group">
+        <div>
+          <label class="form-label">Kategori</label>
+          <select class="form-select" id="rec-category-select"></select>
+        </div>
+        <div>
+          <label class="form-label">Alt Kategori</label>
+          <select class="form-select" id="rec-subcat-select">
+            <option value="">Yok</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary-full" id="btn-save-recurring">Düzenli Ödemeyi Ekle</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: ONAY DİYALOĞU ==================== -->
+  <div class="modal-backdrop" id="modal-confirm">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title" id="confirm-title">Onay</h3>
+        <button type="button" class="icon-btn" data-close="modal-confirm">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;" id="confirm-msg"></p>
+      <button type="button" class="btn-primary-full" id="btn-confirm-yes">Evet, Onayla</button>
+      <button type="button" class="btn-secondary-full" data-close="modal-confirm">Vazgeç</button>
+    </div>
+  </div>
 
   <script>
-    const STORAGE_KEY = 'minimal_finance_prod_v1';
+    (function () {
+      'use strict';
 
-    const ICONS = {
-      cart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>',
-      utensils: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
-      car: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>',
-      home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>',
-      zap: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
-      coffee: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>',
-      bag: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
-      heart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
-      plane: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>',
-      repeat: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
-      book: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
-      piggy: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/></svg>',
-      card: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
-      wallet: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z"/></svg>',
-      bank: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 22 7 12 2"/><line x1="6" y1="10" x2="6" y2="18"/><line x1="10" y1="10" x2="10" y2="18"/><line x1="14" y1="10" x2="14" y2="18"/><line x1="18" y1="10" x2="18" y2="18"/><line x1="2" y1="21" x2="22" y2="21"/></svg>',
-      income: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>'
-    };
-
-    function handleLogoError(imgEl) {
-      const wrap = imgEl.parentElement;
-      if (!wrap) return;
-      wrap.innerHTML = '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="50" fill="#fff"/><path d="M26 46c-2-14 8-26 24-26s26 11 25 25c2 3 1 9-2 11-1-6-4-11-9-13-7 3-17 3-25 0-4 2-7 7-8 13-4-2-6-6-5-10z" fill="#000"/><path d="M33 48c0 14 7 25 17 25s17-11 17-25" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round"/><circle cx="43" cy="48" r="2.2" fill="#000"/><circle cx="57" cy="48" r="2.2" fill="#000"/><path d="M50 47v8l-3 1" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 62c3-2.5 15-2.5 18 0-3 2-15 2-18 0z" fill="#000"/></svg>';
-    }
-
-    function renderLogoHTML(size) {
-      const s = size || 36;
-      return '<div class="logo-circle" style="width:' + s + 'px;height:' + s + 'px;"><img src="logo.png" alt="Logo" onerror="handleLogoError(this)" /></div>';
-    }
-
-    function getSeedData() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = now.getMonth();
-      const fmtDate = (monthsAgo, day) => {
-        const d = new Date(y, m - monthsAgo, day);
-        return d.toISOString().split('T')[0];
+      // ==================== INLINE SVG ICONS ====================
+      const ICONS = {
+        wallet: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>',
+        card: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+        bank: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 22 7 12 2"/><line x1="6" y1="10" x2="6" y2="18"/><line x1="10" y1="10" x2="10" y2="18"/><line x1="14" y1="10" x2="14" y2="18"/><line x1="18" y1="10" x2="18" y2="18"/><line x1="2" y1="21" x2="22" y2="21"/></svg>',
+        vault: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="7" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="17"/><line x1="7" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="17" y2="12"/></svg>',
+        food: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+        cart: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>',
+        car: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>',
+        home: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+        bolt: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+        coffee: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>',
+        bag: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+        heart: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+        plane: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>',
+        repeat: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+        briefcase: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+        trending: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+        book: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+        tag: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>'
       };
 
-      return {
-        eurRate: 38.50,
-        displayCurrency: 'TRY',
-        theme: 'dark',
-        accounts: [
-          { id: 'acc_1', name: 'Maaş Bankası', currency: 'TRY', balance: 48250, icon: 'bank' },
-          { id: 'acc_2', name: 'Euro Birikim', currency: 'EUR', balance: 1450, icon: 'card' },
-          { id: 'acc_3', name: 'Günlük Kart', currency: 'TRY', balance: 6420, icon: 'card' },
-          { id: 'acc_4', name: 'Cüzdan Nakit', currency: 'TRY', balance: 1850, icon: 'wallet' }
-        ],
-        categories: [
-          { id: 'cat_food', name: 'Market', icon: 'cart', subs: ['Haftalık Alışveriş', 'Kasap & Şarküteri', 'Manav'] },
-          { id: 'cat_dining', name: 'Yemek', icon: 'utensils', subs: ['Restoran', 'Hızlı Yemek'] },
-          { id: 'cat_coffee', name: 'Kahve', icon: 'coffee', subs: ['Dışarıda Kahve', 'Çekirdek'] },
-          { id: 'cat_transport', name: 'Ulaşım', icon: 'car', subs: ['Akaryakıt', 'Toplu Taşıma', 'Taksi'] },
-          { id: 'cat_home', name: 'Konut & Kira', icon: 'home', subs: ['Kira', 'Aidat'] },
-          { id: 'cat_bills', name: 'Faturalar', icon: 'zap', subs: ['Elektrik', 'İnternet', 'Telefon'] },
-          { id: 'cat_subs', name: 'Abonelik', icon: 'repeat', subs: ['Dijital Platform', 'Bulut'] },
-          { id: 'cat_shop', name: 'Alışveriş', icon: 'bag', subs: ['Giyim', 'Elektronik'] },
-          { id: 'cat_travel', name: 'Seyahat', icon: 'plane', subs: ['Uçak Bileti', 'Konaklama'] },
-          { id: 'cat_health', name: 'Sağlık', icon: 'heart', subs: ['Eczane', 'Spor'] },
-          { id: 'cat_edu', name: 'Eğitim', icon: 'book', subs: ['Kitap', 'Kurs'] },
-          { id: 'cat_save', name: 'Birikim', icon: 'piggy', subs: ['Döviz Alımı'] }
-        ],
-        transactions: [
-          { id: 'tx_1', type: 'income', amount: 65000, currency: 'TRY', accountId: 'acc_1', categoryId: 'income', sub: '', note: 'Aylık Maaş', date: fmtDate(0, 1) },
-          { id: 'tx_2', type: 'expense', amount: 18500, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_home', sub: 'Kira', note: 'Ev Kirası', date: fmtDate(0, 2) },
-          { id: 'tx_3', type: 'expense', amount: 2450, currency: 'TRY', accountId: 'acc_3', categoryId: 'cat_food', sub: 'Haftalık Alışveriş', note: 'Süpermarket', date: fmtDate(0, 3) },
-          { id: 'tx_4', type: 'expense', amount: 185, currency: 'TRY', accountId: 'acc_4', categoryId: 'cat_coffee', sub: 'Dışarıda Kahve', note: 'Sabah kahvesi', date: fmtDate(0, 4) },
-          { id: 'tx_5', type: 'expense', amount: 890, currency: 'TRY', accountId: 'acc_3', categoryId: 'cat_bills', sub: 'İnternet', note: 'Fiber İnternet', date: fmtDate(0, 5) },
-          { id: 'tx_6', type: 'expense', amount: 42, currency: 'EUR', accountId: 'acc_2', categoryId: 'cat_subs', sub: 'Bulut', note: 'iCloud & Yazılım', date: fmtDate(0, 6) },
-          { id: 'tx_7', type: 'expense', amount: 1120, currency: 'TRY', accountId: 'acc_3', categoryId: 'cat_dining', sub: 'Restoran', note: 'Akşam yemeği', date: fmtDate(0, 7) },
-          { id: 'tx_8', type: 'expense', amount: 1600, currency: 'TRY', accountId: 'acc_3', categoryId: 'cat_transport', sub: 'Akaryakıt', note: 'Depo dolumu', date: fmtDate(0, 8) },
-          { id: 'tx_9', type: 'income', amount: 450, currency: 'EUR', accountId: 'acc_2', categoryId: 'income', sub: '', note: 'Freelance Tasarım', date: fmtDate(1, 14) },
-          { id: 'tx_10', type: 'expense', amount: 18500, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_home', sub: 'Kira', note: 'Ev Kirası', date: fmtDate(1, 2) },
-          { id: 'tx_11', type: 'expense', amount: 4100, currency: 'TRY', accountId: 'acc_3', categoryId: 'cat_food', sub: 'Haftalık Alışveriş', note: 'Aylık Market', date: fmtDate(1, 10) },
-          { id: 'tx_12', type: 'expense', amount: 3200, currency: 'TRY', accountId: 'acc_3', categoryId: 'cat_shop', sub: 'Giyim', note: 'Kışlık mont', date: fmtDate(1, 18) },
-          { id: 'tx_13', type: 'expense', amount: 18500, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_home', sub: 'Kira', note: 'Ev Kirası', date: fmtDate(2, 2) },
-          { id: 'tx_14', type: 'expense', amount: 220, currency: 'EUR', accountId: 'acc_2', categoryId: 'cat_travel', sub: 'Uçak Bileti', note: 'Hafta sonu uçuşu', date: fmtDate(2, 15) },
-          { id: 'tx_15', type: 'expense', amount: 18500, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_home', sub: 'Kira', note: 'Ev Kirası', date: fmtDate(3, 2) },
-          { id: 'tx_16', type: 'expense', amount: 3800, currency: 'TRY', accountId: 'acc_3', categoryId: 'cat_food', sub: 'Haftalık Alışveriş', note: 'Market', date: fmtDate(3, 12) },
-          { id: 'tx_17', type: 'expense', amount: 18500, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_home', sub: 'Kira', note: 'Ev Kirası', date: fmtDate(4, 2) },
-          { id: 'tx_18', type: 'expense', amount: 18500, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_home', sub: 'Kira', note: 'Ev Kirası', date: fmtDate(5, 2) }
-        ],
-        recurring: [
-          { id: 'rec_1', title: 'Ev Kirası', amount: 18500, currency: 'TRY', period: 'Aylık', categoryId: 'cat_home', sub: 'Kira', accountId: 'acc_1', active: true },
-          { id: 'rec_2', title: 'Fiber İnternet', amount: 890, currency: 'TRY', period: 'Aylık', categoryId: 'cat_bills', sub: 'İnternet', accountId: 'acc_3', active: true },
-          { id: 'rec_3', title: 'Bulut & Müzik Paketi', amount: 14, currency: 'EUR', period: 'Aylık', categoryId: 'cat_subs', sub: 'Dijital Platform', accountId: 'acc_2', active: true },
-          { id: 'rec_4', title: 'Spor Salonu', amount: 1450, currency: 'TRY', period: 'Aylık', categoryId: 'cat_health', sub: 'Spor', accountId: 'acc_3', active: false }
-        ]
-      };
-    }
+      const ICON_KEYS = Object.keys(ICONS);
 
-    let memoryFallback = null;
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.accounts) && Array.isArray(parsed.categories)) {
-            return parsed;
-          }
-        }
-      } catch (e) {}
-      if (memoryFallback) return memoryFallback;
-      const seed = getSeedData();
-      saveState(seed);
-      return seed;
-    }
+      // ==================== STORAGE & RICH SAMPLE DATA ====================
+      const STORAGE_KEY = 'quiet_finance_v4';
+      let memoryFallback = null;
 
-    function saveState(newState) {
-      state = newState;
-      memoryFallback = newState;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(newState));
-      } catch (e) {}
-    }
-
-    let state = loadState();
-    let currentTab = 'home';
-    let statsMode = 'expense';
-    let statsPeriod = 'month';
-    let selectedMonthIdx = 5;
-
-    function applyTheme() {
-      if (state.theme === 'light') document.body.classList.add('light');
-      else document.body.classList.remove('light');
-    }
-    applyTheme();
-
-    function toDisplayCurrency(amount, fromCurrency) {
-      const rate = Number(state.eurRate) || 38.5;
-      if (state.displayCurrency === fromCurrency) return amount;
-      if (state.displayCurrency === 'TRY' && fromCurrency === 'EUR') return amount * rate;
-      if (state.displayCurrency === 'EUR' && fromCurrency === 'TRY') return amount / rate;
-      return amount;
-    }
-
-    function formatMoney(amount, currency) {
-      const curr = currency || state.displayCurrency;
-      const sym = curr === 'EUR' ? '€' : '₺';
-      const val = Number(amount) || 0;
-      const formatted = val.toLocaleString('tr-TR', {
-        minimumFractionDigits: curr === 'EUR' ? 2 : 0,
-        maximumFractionDigits: curr === 'EUR' ? 2 : 0
-      });
-      return curr === 'EUR' ? sym + formatted : formatted + ' ' + sym;
-    }
-
-    function toggleHeroCurrency() {
-      state.displayCurrency = state.displayCurrency === 'TRY' ? 'EUR' : 'TRY';
-      saveState(state);
-      render();
-    }
-
-    function switchTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tab);
-      });
-      render();
-    }
-
-    function isCurrentMonth(dateStr) {
-      const d = new Date(dateStr);
-      const now = new Date();
-      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-    }
-
-    function isCurrentYear(dateStr) {
-      return new Date(dateStr).getFullYear() === new Date().getFullYear();
-    }
-
-    function render() {
-      const app = document.getElementById('app');
-      if (currentTab === 'home') renderHome(app);
-      else if (currentTab === 'stats') renderStats(app);
-      else if (currentTab === 'recurring') renderRecurring(app);
-      else if (currentTab === 'settings') renderSettings(app);
-    }
-
-    function renderHome(app) {
-      const totalAssets = state.accounts.reduce((sum, acc) => sum + toDisplayCurrency(acc.balance, acc.currency), 0);
-      const monthExpenses = state.transactions.filter(t => t.type === 'expense' && isCurrentMonth(t.date));
-      const totalMonthExpense = monthExpenses.reduce((sum, t) => sum + toDisplayCurrency(t.amount, t.currency), 0);
-
-      const catTotals = {};
-      state.categories.forEach(c => catTotals[c.id] = 0);
-      monthExpenses.forEach(t => {
-        if (catTotals[t.categoryId] !== undefined) {
-          catTotals[t.categoryId] += toDisplayCurrency(t.amount, t.currency);
-        }
-      });
-
-      const recentTx = [...state.transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
-
-      app.innerHTML = `
-        <div class="top-bar">
-          <div class="brand-wrap">
-            ${renderLogoHTML(36)}
-          </div>
-          <button class="rate-pill tabular" onclick="openRateModal()">
-            1 € = <span>${Number(state.eurRate).toFixed(2)} ₺</span>
-          </button>
-        </div>
-
-        <div class="hero-balance" onclick="toggleHeroCurrency()">
-          <div class="hero-label">
-            Toplam Varlık
-            <span class="currency-badge">${state.displayCurrency === 'TRY' ? '₺ TRY' : '€ EUR'}</span>
-          </div>
-          <div class="hero-amount tabular">${formatMoney(totalAssets)}</div>
-        </div>
-
-        <div class="section-header" style="margin-top:0;">
-          <span class="section-title">Hesaplar</span>
-          <span class="section-title">${state.accounts.length} hesap</span>
-        </div>
-
-        <div class="accounts-row">
-          ${state.accounts.map(acc => `
-            <div class="account-card" onclick="openAccountModal('${acc.id}')">
-              <div class="account-top">
-                ${ICONS[acc.icon] || ICONS.card}
-                <span class="account-curr-tag">${acc.currency}</span>
-              </div>
-              <div class="account-name">${acc.name}</div>
-              <div class="account-bal tabular">${formatMoney(acc.balance, acc.currency)}</div>
-            </div>
-          `).join('')}
-        </div>
-
-        <div class="section-header">
-          <span class="section-title">Bu Ay Kategoriler</span>
-          <span class="section-total tabular">${formatMoney(totalMonthExpense)}</span>
-        </div>
-
-        <div class="categories-grid">
-          ${state.categories.map(cat => {
-            const amt = catTotals[cat.id] || 0;
-            return `
-              <div class="cat-card ${amt === 0 ? 'dimmed' : ''}" onclick="openCategoryDetail('${cat.id}')">
-                <div class="cat-icon">${ICONS[cat.icon] || ICONS.bag}</div>
-                <div class="cat-name">${cat.name}</div>
-                <div class="cat-amount tabular">${formatMoney(amt)}</div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-
-        <div class="section-header">
-          <span class="section-title">Son İşlemler</span>
-        </div>
-
-        <div class="tx-list">
-          ${recentTx.length === 0 ? '<div class="empty-state">Henüz işlem bulunmuyor.</div>' : recentTx.map(tx => {
-            const cat = state.categories.find(c => c.id === tx.categoryId);
-            const acc = state.accounts.find(a => a.id === tx.accountId);
-            const iconHtml = tx.type === 'income' ? ICONS.income : (cat ? ICONS[cat.icon] : ICONS.bag);
-            const title = tx.note || (tx.type === 'income' ? 'Gelir' : (cat ? cat.name : 'Gider'));
-            return `
-              <div class="tx-item" onclick="openTxDetail('${tx.id}')">
-                <div class="tx-left">
-                  <div class="tx-icon-box">${iconHtml}</div>
-                  <div class="tx-info">
-                    <div class="tx-title">${title}</div>
-                    <div class="tx-sub">${cat ? cat.name : 'Gelir'}${tx.sub ? ' · ' + tx.sub : ''} · ${acc ? acc.name : ''}</div>
-                  </div>
-                </div>
-                <div class="tx-amount tabular ${tx.type === 'income' ? 'income' : ''}">
-                  ${tx.type === 'income' ? '+' : '-'}${formatMoney(tx.amount, tx.currency)}
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    }
-
-    function renderStats(app) {
-      const filtered = state.transactions.filter(t => {
-        if (statsMode === 'expense' && t.type !== 'expense') return false;
-        if (statsMode === 'income' && t.type !== 'income') return false;
-        if (statsPeriod === 'month') return isCurrentMonth(t.date);
-        if (statsPeriod === 'year') return isCurrentYear(t.date);
-        return true;
-      });
-
-      const total = filtered.reduce((s, t) => s + toDisplayCurrency(t.amount, t.currency), 0);
-
-      const now = new Date();
-      const months = [];
-      for (let i = 5; i >= 0; i--) {
-        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-        const label = d.toLocaleDateString('tr-TR', { month: 'short' });
-        const sum = state.transactions
-          .filter(t => {
-            const td = new Date(t.date);
-            const matchMonth = td.getFullYear() === d.getFullYear() && td.getMonth() === d.getMonth();
-            if (!matchMonth) return false;
-            if (statsMode === 'income') return t.type === 'income';
-            return t.type === 'expense';
-          })
-          .reduce((s, t) => s + toDisplayCurrency(t.amount, t.currency), 0);
-        months.push({ label, sum });
+      function getDateOffset(daysAgo) {
+        const d = new Date();
+        d.setDate(d.getDate() - daysAgo);
+        return d.toISOString().slice(0, 10);
       }
-      const maxBar = Math.max(...months.map(m => m.sum), 1);
 
-      const catBreakdown = state.categories.map(cat => {
-        const sum = filtered
-          .filter(t => t.categoryId === cat.id)
-          .reduce((s, t) => s + toDisplayCurrency(t.amount, t.currency), 0);
-        return { ...cat, sum };
-      }).filter(c => c.sum > 0).sort((a, b) => b.sum - a.sum);
+      function getMonthOffsetDate(monthsAgo, day) {
+        const d = new Date();
+        d.setMonth(d.getMonth() - monthsAgo);
+        d.setDate(Math.min(day, 28));
+        return d.toISOString().slice(0, 10);
+      }
 
-      app.innerHTML = `
-        <div class="top-bar">
-          <h2 style="font-size:20px;font-weight:700;">İstatistikler</h2>
-          <button class="rate-pill" onclick="toggleHeroCurrency()">${state.displayCurrency}</button>
-        </div>
+      function createSampleData() {
+        return {
+          version: 4,
+          eurRate: 38.50,
+          theme: 'dark',
+          weekStart: 'Pazartesi',
+          accounts: [
+            { id: 'acc_1', name: 'Maaş Hesabı', currency: 'TRY', balance: 42500, icon: 'bank' },
+            { id: 'acc_2', name: 'Günlük Kart', currency: 'TRY', balance: 6850, icon: 'card' },
+            { id: 'acc_3', name: 'Euro Birikim', currency: 'EUR', balance: 2450, icon: 'vault' },
+            { id: 'acc_4', name: 'Cüzdan Nakit', currency: 'TRY', balance: 1400, icon: 'wallet' }
+          ],
+          categories: [
+            // 7 categories with spend this month (opacity: 1.0)
+            { id: 'cat_food', name: 'Gıda', type: 'expense', icon: 'cart', subcategories: ['Market', 'Kasap', 'Manav'] },
+            { id: 'cat_dining', name: 'Yemek', type: 'expense', icon: 'food', subcategories: ['Restoran', 'Paket Servis'] },
+            { id: 'cat_coffee', name: 'Kahve', type: 'expense', icon: 'coffee', subcategories: ['Dışarıda', 'Çekirdek'] },
+            { id: 'cat_home', name: 'Ev & Kira', type: 'expense', icon: 'home', subcategories: ['Kira', 'Aidat'] },
+            { id: 'cat_bills', name: 'Faturalar', type: 'expense', icon: 'bolt', subcategories: ['Elektrik', 'İnternet', 'Telefon'] },
+            { id: 'cat_car', name: 'Ulaşım', type: 'expense', icon: 'car', subcategories: ['Yakıt', 'Toplu Taşıma'] },
+            { id: 'cat_shop', name: 'Alışveriş', type: 'expense', icon: 'bag', subcategories: ['Giyim', 'Teknoloji'] },
+            // 5 categories with 0 spend this month (opacity: 0.35 -> lights up to 1.0 upon adding expense)
+            { id: 'cat_health', name: 'Sağlık', type: 'expense', icon: 'heart', subcategories: ['Eczane', 'Muayene'] },
+            { id: 'cat_travel', name: 'Seyahat', type: 'expense', icon: 'plane', subcategories: ['Uçak Bileti', 'Otel'] },
+            { id: 'cat_edu', name: 'Eğitim', type: 'expense', icon: 'book', subcategories: ['Kitap', 'Kurs'] },
+            { id: 'cat_subs', name: 'Abonelik', type: 'expense', icon: 'repeat', subcategories: ['Dijital', 'Üyelik'] },
+            { id: 'cat_other', name: 'Diğer', type: 'expense', icon: 'tag', subcategories: ['Hediye', 'Genel'] },
+            // Income categories
+            { id: 'cat_salary', name: 'Maaş', type: 'income', icon: 'briefcase', subcategories: ['Ana Maaş', 'Prim'] },
+            { id: 'cat_freelance', name: 'Ek Gelir', type: 'income', icon: 'trending', subcategories: ['Proje', 'Yatırım'] }
+          ],
+          transactions: [
+            { id: 'tx_1', type: 'expense', amount: 1450, currency: 'TRY', accountId: 'acc_2', categoryId: 'cat_food', subcategory: 'Market', note: 'Haftalık market alışverişi', date: getDateOffset(0) },
+            { id: 'tx_2', type: 'expense', amount: 185, currency: 'TRY', accountId: 'acc_4', categoryId: 'cat_coffee', subcategory: 'Dışarıda', note: 'Sabah kahvesi', date: getDateOffset(1) },
+            { id: 'tx_3', type: 'expense', amount: 640, currency: 'TRY', accountId: 'acc_2', categoryId: 'cat_dining', subcategory: 'Restoran', note: 'Akşam yemeği', date: getDateOffset(2) },
+            { id: 'tx_4', type: 'expense', amount: 18500, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_home', subcategory: 'Kira', note: 'Aylık ev kirası', date: getDateOffset(3) },
+            { id: 'tx_5', type: 'expense', amount: 950, currency: 'TRY', accountId: 'acc_2', categoryId: 'cat_car', subcategory: 'Yakıt', note: 'Depo dolumu', date: getDateOffset(4) },
+            { id: 'tx_6', type: 'income', amount: 52000, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_salary', subcategory: 'Ana Maaş', note: 'Aylık maaş', date: getDateOffset(5) },
+            { id: 'tx_7', type: 'income', amount: 450, currency: 'EUR', accountId: 'acc_3', categoryId: 'cat_freelance', subcategory: 'Proje', note: 'Tasarım danışmanlığı', date: getDateOffset(6) },
+            { id: 'tx_8', type: 'expense', amount: 720, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_bills', subcategory: 'İnternet', note: 'Fiber internet & telefon', date: getDateOffset(7) },
+            { id: 'tx_9', type: 'expense', amount: 85, currency: 'EUR', accountId: 'acc_3', categoryId: 'cat_shop', subcategory: 'Teknoloji', note: 'Aksesuar', date: getDateOffset(8) },
+            // Previous months history for stats chart
+            { id: 'tx_10', type: 'expense', amount: 18500, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_home', subcategory: 'Kira', note: 'Ev kirası', date: getMonthOffsetDate(1, 5) },
+            { id: 'tx_11', type: 'expense', amount: 4200, currency: 'TRY', accountId: 'acc_2', categoryId: 'cat_food', subcategory: 'Market', note: 'Aylık market', date: getMonthOffsetDate(1, 12) },
+            { id: 'tx_12', type: 'income', amount: 52000, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_salary', subcategory: 'Ana Maaş', note: 'Maaş', date: getMonthOffsetDate(1, 1) },
+            { id: 'tx_13', type: 'expense', amount: 18000, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_home', subcategory: 'Kira', note: 'Ev kirası', date: getMonthOffsetDate(2, 5) },
+            { id: 'tx_14', type: 'expense', amount: 340, currency: 'EUR', accountId: 'acc_3', categoryId: 'cat_travel', subcategory: 'Uçak Bileti', note: 'Hafta sonu uçuşu', date: getMonthOffsetDate(2, 16) },
+            { id: 'tx_15', type: 'income', amount: 50000, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_salary', subcategory: 'Ana Maaş', note: 'Maaş', date: getMonthOffsetDate(2, 1) },
+            { id: 'tx_16', type: 'expense', amount: 18000, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_home', subcategory: 'Kira', note: 'Ev kirası', date: getMonthOffsetDate(3, 5) },
+            { id: 'tx_17', type: 'expense', amount: 3850, currency: 'TRY', accountId: 'acc_2', categoryId: 'cat_shop', subcategory: 'Giyim', note: 'Sezon alışverişi', date: getMonthOffsetDate(3, 19) },
+            { id: 'tx_18', type: 'income', amount: 50000, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_salary', subcategory: 'Ana Maaş', note: 'Maaş', date: getMonthOffsetDate(3, 1) },
+            { id: 'tx_19', type: 'expense', amount: 17500, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_home', subcategory: 'Kira', note: 'Ev kirası', date: getMonthOffsetDate(4, 5) },
+            { id: 'tx_20', type: 'expense', amount: 2150, currency: 'TRY', accountId: 'acc_2', categoryId: 'cat_health', subcategory: 'Muayene', note: 'Diş kontrolü', date: getMonthOffsetDate(4, 14) },
+            { id: 'tx_21', type: 'income', amount: 48000, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_salary', subcategory: 'Ana Maaş', note: 'Maaş', date: getMonthOffsetDate(4, 1) },
+            { id: 'tx_22', type: 'expense', amount: 17500, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_home', subcategory: 'Kira', note: 'Ev kirası', date: getMonthOffsetDate(5, 5) },
+            { id: 'tx_23', type: 'expense', amount: 3100, currency: 'TRY', accountId: 'acc_2', categoryId: 'cat_food', subcategory: 'Market', note: 'Mutfak harcaması', date: getMonthOffsetDate(5, 11) },
+            { id: 'tx_24', type: 'income', amount: 48000, currency: 'TRY', accountId: 'acc_1', categoryId: 'cat_salary', subcategory: 'Ana Maaş', note: 'Maaş', date: getMonthOffsetDate(5, 1) }
+          ],
+          recurring: [
+            { id: 'rec_1', title: 'Ev Kirası', amount: 18500, currency: 'TRY', cycle: 'monthly', accountId: 'acc_1', categoryId: 'cat_home', subcategory: 'Kira', active: true },
+            { id: 'rec_2', title: 'Fiber İnternet', amount: 490, currency: 'TRY', cycle: 'monthly', accountId: 'acc_1', categoryId: 'cat_bills', subcategory: 'İnternet', active: true },
+            { id: 'rec_3', title: 'Spor Salonu', amount: 1250, currency: 'TRY', cycle: 'monthly', accountId: 'acc_2', categoryId: 'cat_health', subcategory: '', active: true },
+            { id: 'rec_4', title: 'Müzik Aboneliği', amount: 60, currency: 'TRY', cycle: 'monthly', accountId: 'acc_2', categoryId: 'cat_subs', subcategory: 'Dijital', active: true },
+            { id: 'rec_5', title: 'Bulut Depolama', amount: 9.99, currency: 'EUR', cycle: 'monthly', accountId: 'acc_3', categoryId: 'cat_subs', subcategory: 'Dijital', active: true }
+          ]
+        };
+      }
 
-        <div class="pill-tabs">
-          <button class="pill-tab ${statsMode === 'expense' ? 'active' : ''}" onclick="statsMode='expense';render()">Gider</button>
-          <button class="pill-tab ${statsMode === 'income' ? 'active' : ''}" onclick="statsMode='income';render()">Gelir</button>
-          <button class="pill-tab ${statsMode === 'all' ? 'active' : ''}" onclick="statsMode='all';render()">Tümü</button>
-        </div>
+      function migrateState(raw) {
+        const base = createSampleData();
+        if (!raw || typeof raw !== 'object') return base;
+        return {
+          version: 4,
+          eurRate: Number(raw.eurRate) > 0 ? Number(raw.eurRate) : 38.50,
+          theme: raw.theme === 'light' ? 'light' : 'dark',
+          weekStart: raw.weekStart === 'Pazar' ? 'Pazar' : 'Pazartesi',
+          accounts: Array.isArray(raw.accounts) && raw.accounts.length > 0
+            ? raw.accounts.map(a => ({
+                id: a.id || 'acc_' + Math.random().toString(36).slice(2, 7),
+                name: String(a.name || 'Hesap'),
+                currency: a.currency === 'EUR' ? 'EUR' : 'TRY',
+                balance: Number(a.balance) || 0,
+                icon: ICONS[a.icon] ? a.icon : 'card'
+              }))
+            : base.accounts,
+          categories: Array.isArray(raw.categories) && raw.categories.length > 0
+            ? raw.categories.map(c => ({
+                id: c.id || 'cat_' + Math.random().toString(36).slice(2, 7),
+                name: String(c.name || 'Kategori'),
+                type: c.type === 'income' ? 'income' : 'expense',
+                icon: ICONS[c.icon] ? c.icon : 'tag',
+                subcategories: Array.isArray(c.subcategories) ? c.subcategories : []
+              }))
+            : base.categories,
+          transactions: Array.isArray(raw.transactions) ? raw.transactions : base.transactions,
+          recurring: Array.isArray(raw.recurring) ? raw.recurring : base.recurring
+        };
+      }
 
-        <div class="period-row">
-          <button class="period-btn ${statsPeriod === 'month' ? 'active' : ''}" onclick="statsPeriod='month';render()">Bu Ay</button>
-          <button class="period-btn ${statsPeriod === 'year' ? 'active' : ''}" onclick="statsPeriod='year';render()">Bu Yıl</button>
-          <button class="period-btn ${statsPeriod === 'all' ? 'active' : ''}" onclick="statsPeriod='all';render()">Tümü</button>
-        </div>
+      function loadState() {
+        try {
+          const str = window.localStorage.getItem(STORAGE_KEY);
+          if (str) return migrateState(JSON.parse(str));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+        if (memoryFallback) return migrateState(memoryFallback);
+        const fresh = createSampleData();
+        saveState(fresh);
+        return fresh;
+      }
 
-        <div class="stats-summary-card">
-          <div>
-            <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">Seçili Dönem Toplamı</div>
-            <div style="font-size:28px;font-weight:700;" class="tabular">${formatMoney(total)}</div>
-          </div>
-          <div style="font-size:12px;color:var(--text-muted);">${filtered.length} işlem</div>
-        </div>
+      function saveState(nextState) {
+        memoryFallback = JSON.parse(JSON.stringify(nextState));
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
 
-        <div class="chart-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:12px;color:var(--text-muted);">Son 6 Ay (${months[selectedMonthIdx]?.label || ''})</span>
-            <span style="font-size:13px;font-weight:700;" class="tabular">${formatMoney(months[selectedMonthIdx]?.sum || 0)}</span>
-          </div>
-          <div class="bars-wrap">
-            ${months.map((m, idx) => `
-              <div class="bar-col ${idx === selectedMonthIdx ? 'selected' : ''}" onclick="selectedMonthIdx=${idx};render()">
-                <div class="bar-fill" style="height:${Math.max(8, Math.round((m.sum / maxBar) * 95))}px"></div>
-                <span class="bar-label">${m.label}</span>
-              </div>
-            `).join('')}
-          </div>
-        </div>
+      let state = loadState();
 
-        ${statsMode === 'all' ? `
-          <div class="section-header"><span class="section-title">Tüm İşlemler</span></div>
-          <div class="tx-list">
-            ${filtered.sort((a,b) => b.date.localeCompare(a.date)).map(tx => {
-              const cat = state.categories.find(c => c.id === tx.categoryId);
-              return `
-                <div class="tx-item" onclick="openTxDetail('${tx.id}')">
-                  <div class="tx-left">
-                    <div class="tx-icon-box">${tx.type === 'income' ? ICONS.income : (cat ? ICONS[cat.icon] : ICONS.bag)}</div>
-                    <div class="tx-info">
-                      <div class="tx-title">${tx.note || (cat ? cat.name : 'İşlem')}</div>
-                      <div class="tx-sub">${tx.date}</div>
-                    </div>
-                  </div>
-                  <div class="tx-amount tabular ${tx.type === 'income' ? 'income' : ''}">
-                    ${tx.type === 'income' ? '+' : '-'}${formatMoney(tx.amount, tx.currency)}
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        ` : `
-          <div class="section-header"><span class="section-title">Kategori Dağılımı</span></div>
-          ${catBreakdown.length === 0 ? '<div class="empty-state">Bu dönemde kayıt yok.</div>' : catBreakdown.map(c => {
-            const pct = total > 0 ? Math.round((c.sum / total) * 100) : 0;
-            return `
-              <div class="progress-item" onclick="openCategoryDetail('${c.id}')">
-                <div class="progress-top">
-                  <span>${c.name} <span style="color:var(--text-muted);font-weight:400;">%${pct}</span></span>
-                  <span class="tabular">${formatMoney(c.sum)}</span>
-                </div>
-                <div class="progress-track">
-                  <div class="progress-fill" style="width:${pct}%"></div>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        `}
-      `;
-    }
+      // ==================== UI STATE ====================
+      let activeTab = 'home';
+      let heroDisplayCurrency = 'TRY';
+      let fabMode = 'tx';
 
-    function renderRecurring(app) {
-      const activeRecs = state.recurring.filter(r => r.active);
-      const monthlyLoad = activeRecs.reduce((sum, r) => {
-        const base = toDisplayCurrency(r.amount, r.currency);
-        if (r.period === 'Yıllık') return sum + base / 12;
-        if (r.period === 'Haftalık') return sum + base * 4.33;
-        return sum + base;
-      }, 0);
+      let txFormType = 'expense';
+      let txSelectedAccountId = state.accounts[0] ? state.accounts[0].id : '';
+      let txSelectedCategoryId = '';
+      let txSelectedSubcat = '';
 
-      app.innerHTML = `
-        <div class="top-bar">
-          <h2 style="font-size:20px;font-weight:700;">Düzenli Ödemeler</h2>
-          <button class="btn-mini primary" onclick="openRecurringModal()">+ Yeni</button>
-        </div>
+      let fabAccCurrency = 'TRY';
+      let fabAccIcon = 'card';
+      let fabCatType = 'expense';
+      let fabCatIcon = 'tag';
 
-        <div class="stats-summary-card">
-          <div>
-            <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">Aylık Sabit Yük</div>
-            <div style="font-size:28px;font-weight:700;" class="tabular">${formatMoney(monthlyLoad)}</div>
-          </div>
-          <div style="font-size:12px;color:var(--text-muted);">${activeRecs.length} aktif</div>
-        </div>
+      let detailCategoryId = '';
+      let detailSubcatFilter = 'ALL';
 
-        ${state.recurring.length === 0 ? '<div class="empty-state">Kayıtlı düzenli ödeme yok.</div>' : state.recurring.map(r => {
-          const cat = state.categories.find(c => c.id === r.categoryId);
-          return `
-            <div class="card-block" style="opacity:${r.active ? 1 : 0.45}">
-              <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-                <div class="tx-icon-box">${cat ? ICONS[cat.icon] : ICONS.repeat}</div>
-                <div style="min-width:0;">
-                  <div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.title}</div>
-                  <div style="font-size:12px;color:var(--text-muted);">${r.period} · ${formatMoney(r.amount, r.currency)}</div>
-                </div>
-              </div>
-              <div style="display:flex;gap:6px;flex-shrink:0;">
-                <button class="btn-mini" onclick="executeRecurring('${r.id}')">İşle</button>
-                <button class="btn-mini" onclick="toggleRecurring('${r.id}')">${r.active ? 'Durdur' : 'Aç'}</button>
-              </div>
+      let accFormCurrency = 'TRY';
+      let accFormIcon = 'card';
+
+      let statsType = 'expense';
+      let statsPeriod = 'month';
+      let selectedChartMonthKey = '';
+
+      // ==================== HELPERS ====================
+      function formatMoney(amount, currency) {
+        const sym = currency === 'EUR' ? '€' : '₺';
+        const num = Number(amount) || 0;
+        const formatted = Math.abs(num).toLocaleString('tr-TR', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        return (num < 0 ? '-' : '') + sym + ' ' + formatted;
+      }
+
+      function toTRY(amount, currency) {
+        const val = Number(amount) || 0;
+        return currency === 'EUR' ? val * state.eurRate : val;
+      }
+
+      function formatDateTR(isoDate) {
+        if (!isoDate) return '';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+        const mIdx = parseInt(parts[1], 10) - 1;
+        return parseInt(parts[2], 10) + ' ' + (months[mIdx] || parts[1]);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-msg').textContent = message;
+        const yesBtn = document.getElementById('btn-confirm-yes');
+        yesBtn.onclick = function () {
+          closeModal('modal-confirm');
+          onConfirm();
+        };
+        openModal('modal-confirm');
+      }
+
+      function applyTheme() {
+        if (state.theme === 'light') {
+          document.body.classList.add('light-mode');
+        } else {
+          document.body.classList.remove('light-mode');
+        }
+      }
+
+      // ==================== RENDER: HOME ====================
+      function renderHome() {
+        let sumTRY = 0;
+        state.accounts.forEach(acc => {
+          sumTRY += toTRY(acc.balance, acc.currency);
+        });
+        const sumEUR = sumTRY / state.eurRate;
+
+        const isTRY = heroDisplayCurrency === 'TRY';
+        document.getElementById('hero-currency-label').textContent = isTRY ? 'Toplam Varlık (₺)' : 'Toplam Varlık (€)';
+        document.getElementById('dot-try').classList.toggle('active', isTRY);
+        document.getElementById('dot-eur').classList.toggle('active', !isTRY);
+        document.getElementById('hero-primary-balance').textContent = isTRY ? formatMoney(sumTRY, 'TRY') : formatMoney(sumEUR, 'EUR');
+        document.getElementById('hero-secondary-balance').textContent = isTRY
+          ? '≈ ' + formatMoney(sumEUR, 'EUR') + ' · ₺ / € değiştir'
+          : '≈ ' + formatMoney(sumTRY, 'TRY') + ' · ₺ / € değiştir';
+
+        document.getElementById('account-count-badge').textContent = state.accounts.length + ' Hesap';
+        document.getElementById('live-rate-text').textContent =
+          '1 € = ' + state.eurRate.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+
+        // Accounts Horizontal Strip
+        const strip = document.getElementById('accounts-strip');
+        strip.innerHTML = '';
+        state.accounts.forEach(acc => {
+          const card = document.createElement('div');
+          card.className = 'account-card';
+          card.innerHTML = `
+            <div class="acc-top">
+              <span style="color:var(--text);">${ICONS[acc.icon] || ICONS.card}</span>
+              <span class="acc-badge">${acc.currency}</span>
+            </div>
+            <div>
+              <div class="acc-name">${escapeHtml(acc.name)}</div>
+              <div class="acc-balance tabular">${formatMoney(acc.balance, acc.currency)}</div>
             </div>
           `;
-        }).join('')}
-      `;
-    }
+          card.addEventListener('click', () => openAccountsModal(acc.id));
+          strip.appendChild(card);
+        });
 
-    function renderSettings(app) {
-      app.innerHTML = `
-        <div class="top-bar">
-          <h2 style="font-size:20px;font-weight:700;">Ayarlar</h2>
-        </div>
+        // Current Month Expense Categories Grid (0 -> opacity 0.35, >0 -> opacity 1.0)
+        const currentMonthPrefix = new Date().toISOString().slice(0, 7);
+        const expenseCats = state.categories.filter(c => c.type === 'expense');
+        const catGrid = document.getElementById('categories-grid');
+        catGrid.innerHTML = '';
 
-        <div class="section-header" style="margin-top:0;"><span class="section-title">Görünüm & Kur</span></div>
-        <div class="card-block" onclick="toggleHeroCurrency()" style="cursor:pointer;">
-          <div>
-            <div style="font-size:14px;font-weight:600;">Varsayılan Görünüm Birimi</div>
-            <div style="font-size:12px;color:var(--text-muted);">Ana ekranda gösterilen para birimi</div>
-          </div>
-          <span class="btn-mini">${state.displayCurrency === 'TRY' ? '₺ TRY' : '€ EUR'}</span>
-        </div>
+        let monthTotalTRY = 0;
+        expenseCats.forEach(cat => {
+          const catTxs = state.transactions.filter(
+            t => t.type === 'expense' && t.categoryId === cat.id && (t.date || '').startsWith(currentMonthPrefix)
+          );
+          const catSpentTRY = catTxs.reduce((acc, t) => acc + toTRY(t.amount, t.currency), 0);
+          monthTotalTRY += catSpentTRY;
 
-        <div class="card-block" onclick="openRateModal()" style="cursor:pointer;">
-          <div>
-            <div style="font-size:14px;font-weight:600;">Euro / TL Kuru</div>
-            <div style="font-size:12px;color:var(--text-muted);">Dönüşümlerde kullanılan anlık kur</div>
-          </div>
-          <span class="btn-mini tabular">1 € = ${Number(state.eurRate).toFixed(2)} ₺</span>
-        </div>
+          const subCount = (cat.subcategories || []).length;
+          const isEmpty = catSpentTRY <= 0;
+          const card = document.createElement('div');
+          card.className = 'cat-card' + (isEmpty ? ' is-empty' : '');
+          card.innerHTML = `
+            ${subCount > 0 ? `<span class="cat-sub-dot">${subCount}</span>` : ''}
+            <div class="cat-name">${escapeHtml(cat.name)}</div>
+            <div class="cat-icon-wrap">${ICONS[cat.icon] || ICONS.tag}</div>
+            <div class="cat-amount tabular">${formatMoney(catSpentTRY, 'TRY')}</div>
+          `;
+          card.addEventListener('click', () => openCategoryDetail(cat.id));
+          catGrid.appendChild(card);
+        });
 
-        <div class="card-block" onclick="toggleTheme()" style="cursor:pointer;">
-          <div>
-            <div style="font-size:14px;font-weight:600;">Tema</div>
-            <div style="font-size:12px;color:var(--text-muted);">AMOLED Siyah veya Açık tema</div>
-          </div>
-          <span class="btn-mini">${state.theme === 'dark' ? 'Koyu' : 'Açık'}</span>
-        </div>
+        document.getElementById('home-month-expense-sub').textContent = '· ' + formatMoney(monthTotalTRY, 'TRY');
 
-        <div class="section-header"><span class="section-title">Kategoriler & Hesaplar</span></div>
-        <div class="card-block" onclick="openCategoryModal()" style="cursor:pointer;">
-          <div>
-            <div style="font-size:14px;font-weight:600;">Yeni Kategori Ekle</div>
-            <div style="font-size:12px;color:var(--text-muted);">İkon ve alt kategorilerle özelleştir</div>
-          </div>
-          <span class="btn-mini">+ Ekle</span>
-        </div>
+        // Recent Transactions
+        const recentList = document.getElementById('recent-tx-list');
+        recentList.innerHTML = '';
+        const sortedTxs = [...state.transactions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        const recentSlice = sortedTxs.slice(0, 6);
 
-        <div class="card-block" onclick="openAccountModal()" style="cursor:pointer;">
-          <div>
-            <div style="font-size:14px;font-weight:600;">Yeni Hesap Ekle</div>
-            <div style="font-size:12px;color:var(--text-muted);">₺ veya € banka / nakit hesabı</div>
-          </div>
-          <span class="btn-mini">+ Ekle</span>
-        </div>
-
-        <div class="section-header"><span class="section-title">Veri Yönetimi</span></div>
-        <div class="card-block" onclick="exportJSON()" style="cursor:pointer;">
-          <div>
-            <div style="font-size:14px;font-weight:600;">Veriyi Dışa Aktar (JSON)</div>
-            <div style="font-size:12px;color:var(--text-muted);">Yedek dosyası indir</div>
-          </div>
-          <span class="btn-mini">İndir</span>
-        </div>
-
-        <div class="card-block" onclick="document.getElementById('importFileInput').click()" style="cursor:pointer;">
-          <div>
-            <div style="font-size:14px;font-weight:600;">Yedekten Geri Yükle</div>
-            <div style="font-size:12px;color:var(--text-muted);">JSON dosyasından içe aktar</div>
-          </div>
-          <span class="btn-mini">Yükle</span>
-        </div>
-
-        <div class="card-block" onclick="resetDemoData()" style="cursor:pointer;">
-          <div>
-            <div style="font-size:14px;font-weight:600;">Örnek Verileri Sıfırla</div>
-            <div style="font-size:12px;color:var(--text-muted);">Başlangıç verilerine dön</div>
-          </div>
-          <span class="btn-mini">Sıfırla</span>
-        </div>
-
-        <div class="card-block" style="margin-top:20px;">
-          <div style="display:flex;align-items:center;gap:12px;">
-            ${renderLogoHTML(38)}
-            <div>
-              <div style="font-size:14px;font-weight:700;">Minimal Finans</div>
-              <div style="font-size:12px;color:var(--text-muted);">Yerel depolama · Sunucusuz gizli bütçe</div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function openModal(html) {
-      document.getElementById('modalContent').innerHTML = `<div class="sheet-handle"></div>${html}`;
-      document.getElementById('modalBackdrop').classList.add('open');
-    }
-
-    function closeModal() {
-      document.getElementById('modalBackdrop').classList.remove('open');
-    }
-
-    function closeModalOnBg(e) {
-      if (e.target.id === 'modalBackdrop') closeModal();
-    }
-
-    function openQuickMenu() {
-      openModal(`
-        <div class="sheet-title">Yeni Ekle</div>
-        <div class="action-tile" onclick="openTxModal('expense')">
-          <div class="tx-icon-box">${ICONS.cart}</div>
-          <div>
-            <div style="font-size:15px;font-weight:600;">Harcama veya Gelir</div>
-            <div style="font-size:12px;color:var(--text-muted);">Hesaptan gider düş veya gelir ekle</div>
-          </div>
-        </div>
-        <div class="action-tile" onclick="openAccountModal()">
-          <div class="tx-icon-box">${ICONS.bank}</div>
-          <div>
-            <div style="font-size:15px;font-weight:600;">Yeni Hesap</div>
-            <div style="font-size:12px;color:var(--text-muted);">₺ veya € sanal hesap oluştur</div>
-          </div>
-        </div>
-        <div class="action-tile" onclick="openCategoryModal()">
-          <div class="tx-icon-box">${ICONS.bag}</div>
-          <div>
-            <div style="font-size:15px;font-weight:600;">Yeni Kategori</div>
-            <div style="font-size:12px;color:var(--text-muted);">Özel harcama kategorisi tanımla</div>
-          </div>
-        </div>
-      `);
-    }
-
-    let draftTxType = 'expense';
-    let draftTxCat = '';
-    let draftTxSub = '';
-    let draftTxAcc = '';
-
-    function openTxModal(defaultType, presetCatId) {
-      draftTxType = defaultType || 'expense';
-      draftTxCat = presetCatId || (state.categories[0] ? state.categories[0].id : '');
-      draftTxSub = '';
-      draftTxAcc = state.accounts[0] ? state.accounts[0].id : '';
-      renderTxModalForm();
-    }
-
-    function renderTxModalForm() {
-      const cat = state.categories.find(c => c.id === draftTxCat);
-      const acc = state.accounts.find(a => a.id === draftTxAcc);
-      const today = new Date().toISOString().split('T')[0];
-
-      openModal(`
-        <div class="sheet-title">İşlem Ekle</div>
-        <div class="pill-tabs">
-          <button class="pill-tab ${draftTxType === 'expense' ? 'active' : ''}" onclick="draftTxType='expense';renderTxModalForm()">Gider</button>
-          <button class="pill-tab ${draftTxType === 'income' ? 'active' : ''}" onclick="draftTxType='income';renderTxModalForm()">Gelir</button>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Tutar (${acc ? acc.currency : 'TRY'})</label>
-          <input type="number" inputmode="decimal" id="txAmountInput" placeholder="0" autofocus />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Hesap</label>
-          <div class="chip-row">
-            ${state.accounts.map(a => `
-              <button type="button" class="chip ${a.id === draftTxAcc ? 'selected' : ''}" onclick="draftTxAcc='${a.id}';renderTxModalForm()">
-                ${a.name} (${a.currency})
-              </button>
-            `).join('')}
-          </div>
-        </div>
-
-        ${draftTxType === 'expense' ? `
-          <div class="form-group">
-            <label class="form-label">Kategori</label>
-            <div class="chip-row">
-              ${state.categories.map(c => `
-                <button type="button" class="chip ${c.id === draftTxCat ? 'selected' : ''}" onclick="draftTxCat='${c.id}';draftTxSub='';renderTxModalForm()">
-                  ${c.name}
-                </button>
-              `).join('')}
-            </div>
-          </div>
-
-          ${cat && cat.subs && cat.subs.length > 0 ? `
-            <div class="form-group">
-              <label class="form-label">Alt Kategori (İsteğe Bağlı)</label>
-              <div class="chip-row">
-                ${cat.subs.map(s => `
-                  <button type="button" class="chip ${s === draftTxSub ? 'selected' : ''}" onclick="draftTxSub='${s === draftTxSub ? '' : s}';renderTxModalForm()">
-                    ${s}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-          ` : ''}
-        ` : ''}
-
-        <div class="form-group">
-          <label class="form-label">Açıklama</label>
-          <input type="text" id="txNoteInput" placeholder="Örn: Haftalık market" />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Tarih</label>
-          <input type="date" id="txDateInput" value="${today}" />
-        </div>
-
-        <button class="btn-full" onclick="saveTx()">Kaydet</button>
-      `);
-    }
-
-    function saveTx() {
-      const amount = parseFloat(document.getElementById('txAmountInput').value);
-      if (!amount || amount <= 0) return;
-      const acc = state.accounts.find(a => a.id === draftTxAcc) || state.accounts[0];
-      if (!acc) return;
-
-      const note = document.getElementById('txNoteInput').value.trim();
-      const date = document.getElementById('txDateInput').value || new Date().toISOString().split('T')[0];
-
-      if (draftTxType === 'expense') acc.balance -= amount;
-      else acc.balance += amount;
-
-      state.transactions.unshift({
-        id: 'tx_' + Date.now(),
-        type: draftTxType,
-        amount,
-        currency: acc.currency,
-        accountId: acc.id,
-        categoryId: draftTxType === 'expense' ? draftTxCat : 'income',
-        sub: draftTxSub,
-        note,
-        date
-      });
-
-      saveState(state);
-      closeModal();
-      render();
-    }
-
-    function openTxDetail(txId) {
-      const tx = state.transactions.find(t => t.id === txId);
-      if (!tx) return;
-      const cat = state.categories.find(c => c.id === tx.categoryId);
-      const acc = state.accounts.find(a => a.id === tx.accountId);
-
-      openModal(`
-        <div class="sheet-title">İşlem Detayı</div>
-        <div style="font-size:28px;font-weight:700;margin-bottom:12px;" class="tabular">
-          ${tx.type === 'income' ? '+' : '-'}${formatMoney(tx.amount, tx.currency)}
-        </div>
-        <div style="font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:18px;">
-          <div><strong>Açıklama:</strong> ${tx.note || '-'}</div>
-          <div><strong>Kategori:</strong> ${tx.type === 'income' ? 'Gelir' : (cat ? cat.name : '-')}${tx.sub ? ' / ' + tx.sub : ''}</div>
-          <div><strong>Hesap:</strong> ${acc ? acc.name : '-'}</div>
-          <div><strong>Tarih:</strong> ${tx.date}</div>
-        </div>
-        <button class="btn-danger-outline" onclick="deleteTx('${tx.id}')">İşlemi Sil ve Bakiyeyi Düzelt</button>
-      `);
-    }
-
-    function deleteTx(txId) {
-      const idx = state.transactions.findIndex(t => t.id === txId);
-      if (idx === -1) return;
-      const tx = state.transactions[idx];
-      const acc = state.accounts.find(a => a.id === tx.accountId);
-      if (acc) {
-        if (tx.type === 'expense') acc.balance += tx.amount;
-        else acc.balance -= tx.amount;
-      }
-      state.transactions.splice(idx, 1);
-      saveState(state);
-      closeModal();
-      render();
-    }
-
-    function openCategoryDetail(catId) {
-      const cat = state.categories.find(c => c.id === catId);
-      if (!cat) return;
-      const txs = state.transactions
-        .filter(t => t.type === 'expense' && t.categoryId === catId)
-        .sort((a, b) => b.date.localeCompare(a.date));
-
-      openModal(`
-        <div class="sheet-title">
-          <span>${cat.name}</span>
-          <button class="btn-mini primary" onclick="openTxModal('expense', '${cat.id}')">+ Ekle</button>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Alt Kategoriler</label>
-          <div class="chip-row" style="margin-bottom:8px;">
-            ${(cat.subs || []).map(s => `<span class="chip selected">${s}</span>`).join('')}
-          </div>
-          <div style="display:flex;gap:8px;">
-            <input type="text" id="newSubInput" placeholder="Yeni alt kategori..." />
-            <button class="btn-mini primary" onclick="addSubCategory('${cat.id}')">Ekle</button>
-          </div>
-        </div>
-
-        <div class="section-header"><span class="section-title">Son Harcamalar (${txs.length})</span></div>
-        <div class="tx-list">
-          ${txs.length === 0 ? '<div class="empty-state">Bu kategoride henüz harcama yok.</div>' : txs.map(tx => `
-            <div class="tx-item" style="background:var(--surface-elevated);" onclick="openTxDetail('${tx.id}')">
-              <div>
-                <div class="tx-title">${tx.note || cat.name}</div>
-                <div class="tx-sub">${tx.sub ? tx.sub + ' · ' : ''}${tx.date}</div>
-              </div>
-              <div class="tx-amount tabular">-${formatMoney(tx.amount, tx.currency)}</div>
-            </div>
-          `).join('')}
-        </div>
-      `);
-    }
-
-    function addSubCategory(catId) {
-      const val = document.getElementById('newSubInput').value.trim();
-      if (!val) return;
-      const cat = state.categories.find(c => c.id === catId);
-      if (cat) {
-        if (!cat.subs) cat.subs = [];
-        if (!cat.subs.includes(val)) cat.subs.push(val);
-        saveState(state);
-        openCategoryDetail(catId);
-      }
-    }
-
-    let draftAccCurrency = 'TRY';
-
-    function openAccountModal(accId) {
-      const id = accId || '';
-      const existing = state.accounts.find(a => a.id === id);
-      draftAccCurrency = existing ? existing.currency : 'TRY';
-
-      openModal(`
-        <div class="sheet-title">${existing ? 'Hesabı Düzenle' : 'Yeni Hesap'}</div>
-        <div class="form-group">
-          <label class="form-label">Hesap Adı (Gerçek bilgi girmeyin)</label>
-          <input type="text" id="accNameInput" value="${existing ? existing.name : ''}" placeholder="Örn: Birikim Kartım" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Para Birimi</label>
-          <div class="pill-tabs">
-            <button type="button" class="pill-tab ${draftAccCurrency === 'TRY' ? 'active' : ''}" onclick="draftAccCurrency='TRY';document.querySelectorAll('#modalContent .pill-tab').forEach((b,i)=>b.classList.toggle('active',i===0))">₺ TRY</button>
-            <button type="button" class="pill-tab ${draftAccCurrency === 'EUR' ? 'active' : ''}" onclick="draftAccCurrency='EUR';document.querySelectorAll('#modalContent .pill-tab').forEach((b,i)=>b.classList.toggle('active',i===1))">€ EUR</button>
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Mevcut Bakiye</label>
-          <input type="number" inputmode="decimal" id="accBalInput" value="${existing ? existing.balance : ''}" placeholder="0" />
-        </div>
-        <button class="btn-full" onclick="saveAccount('${id}')">Kaydet</button>
-        ${existing && state.accounts.length > 1 ? `<button class="btn-danger-outline" onclick="deleteAccount('${id}')">Hesabı Sil</button>` : ''}
-      `);
-    }
-
-    function saveAccount(accId) {
-      const name = document.getElementById('accNameInput').value.trim();
-      const balance = parseFloat(document.getElementById('accBalInput').value) || 0;
-      if (!name) return;
-
-      if (accId) {
-        const acc = state.accounts.find(a => a.id === accId);
-        if (acc) {
-          acc.name = name;
-          acc.currency = draftAccCurrency;
-          acc.balance = balance;
+        if (recentSlice.length === 0) {
+          recentList.innerHTML = '<div class="empty-state">Henüz işlem bulunmuyor. Sağ alttaki + butonu ile ilk kaydını ekle.</div>';
+        } else {
+          recentSlice.forEach(tx => recentList.appendChild(buildTransactionRow(tx)));
         }
-      } else {
-        state.accounts.push({
-          id: 'acc_' + Date.now(),
-          name,
-          currency: draftAccCurrency,
-          balance,
-          icon: draftAccCurrency === 'EUR' ? 'bank' : 'card'
+      }
+
+      function buildTransactionRow(tx) {
+        const cat = state.categories.find(c => c.id === tx.categoryId) || { name: 'Kategori', icon: 'tag' };
+        const acc = state.accounts.find(a => a.id === tx.accountId) || { name: 'Hesap' };
+        const row = document.createElement('div');
+        row.className = 'tx-item';
+        const sign = tx.type === 'income' ? '+' : '-';
+        const subText = tx.subcategory ? ' · ' + escapeHtml(tx.subcategory) : '';
+        row.innerHTML = `
+          <div class="tx-left">
+            <div class="tx-icon">${ICONS[cat.icon] || ICONS.tag}</div>
+            <div class="tx-info">
+              <div class="tx-title">${escapeHtml(tx.note || cat.name)}</div>
+              <div class="tx-meta">${escapeHtml(cat.name)}${subText} · ${escapeHtml(acc.name)} · ${formatDateTR(tx.date)}</div>
+            </div>
+          </div>
+          <div class="tx-right">
+            <span class="tx-val tabular ${tx.type}">${sign}${formatMoney(tx.amount, tx.currency)}</span>
+            <button type="button" class="tx-del-btn" title="İşlemi Sil">✕</button>
+          </div>
+        `;
+        row.querySelector('.tx-del-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteTransaction(tx.id);
+        });
+        return row;
+      }
+
+      // ==================== RENDER: STATS ====================
+      function renderStats() {
+        const now = new Date();
+        const curMonth = now.toISOString().slice(0, 7);
+        const curYear = String(now.getFullYear());
+
+        const filtered = state.transactions.filter(t => {
+          if (statsPeriod === 'month') return (t.date || '').startsWith(curMonth);
+          if (statsPeriod === 'year') return (t.date || '').startsWith(curYear);
+          return true;
+        });
+
+        let periodIncomeTRY = 0;
+        let periodExpenseTRY = 0;
+        filtered.forEach(t => {
+          const valTRY = toTRY(t.amount, t.currency);
+          if (t.type === 'income') periodIncomeTRY += valTRY;
+          else periodExpenseTRY += valTRY;
+        });
+
+        const netTRY = periodIncomeTRY - periodExpenseTRY;
+        const primaryTRY = statsType === 'income' ? periodIncomeTRY : (statsType === 'expense' ? periodExpenseTRY : netTRY);
+
+        document.getElementById('stats-rate-hint').textContent =
+          '1 € = ' + state.eurRate.toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + ' ₺';
+        document.getElementById('stats-summary-label').textContent =
+          statsType === 'income' ? 'Dönem Geliri' : (statsType === 'expense' ? 'Dönem Gideri' : 'Dönem Net Akış');
+        document.getElementById('stats-total-try').textContent = formatMoney(primaryTRY, 'TRY');
+        document.getElementById('stats-total-eur').textContent = formatMoney(primaryTRY / state.eurRate, 'EUR');
+        document.getElementById('stats-net-try').textContent = formatMoney(netTRY, 'TRY');
+        document.getElementById('stats-net-eur').textContent = formatMoney(netTRY / state.eurRate, 'EUR');
+
+        const breakdownWrap = document.getElementById('stats-breakdown-wrap');
+        const txListWrap = document.getElementById('stats-tx-list-wrap');
+
+        if (statsType === 'all') {
+          breakdownWrap.style.display = 'none';
+          txListWrap.style.display = 'block';
+          const listEl = document.getElementById('stats-transactions-list');
+          listEl.innerHTML = '';
+          const sorted = [...filtered].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          if (sorted.length === 0) {
+            listEl.innerHTML = '<div class="empty-state">Seçili dönemde işlem bulunmuyor.</div>';
+          } else {
+            sorted.forEach(tx => listEl.appendChild(buildTransactionRow(tx)));
+          }
+          return;
+        }
+
+        breakdownWrap.style.display = 'block';
+        txListWrap.style.display = 'none';
+
+        const typeTxs = filtered.filter(t => t.type === statsType);
+        const totalTypeTRY = typeTxs.reduce((s, t) => s + toTRY(t.amount, t.currency), 0);
+
+        const barsContainer = document.getElementById('stats-category-bars');
+        barsContainer.innerHTML = '';
+
+        const relevantCats = state.categories.filter(c => c.type === statsType);
+        const ranked = relevantCats.map(cat => {
+          const sumTRY = typeTxs
+            .filter(t => t.categoryId === cat.id)
+            .reduce((s, t) => s + toTRY(t.amount, t.currency), 0);
+          return { cat, sumTRY };
+        }).filter(item => item.sumTRY > 0).sort((a, b) => b.sumTRY - a.sumTRY);
+
+        if (ranked.length === 0) {
+          barsContainer.innerHTML = '<div class="empty-state">Bu dönem için kategori verisi yok.</div>';
+        } else {
+          ranked.forEach(({ cat, sumTRY }) => {
+            const pct = totalTypeTRY > 0 ? Math.round((sumTRY / totalTypeTRY) * 100) : 0;
+            const row = document.createElement('div');
+            row.className = 'progress-row';
+            row.innerHTML = `
+              <div class="progress-top">
+                <span style="display:flex; align-items:center; gap:7px; font-weight:500;">
+                  ${ICONS[cat.icon] || ICONS.tag}
+                  <span>${escapeHtml(cat.name)}</span>
+                  <span class="header-sub tabular">%${pct}</span>
+                </span>
+                <span class="tabular" style="font-weight:600;">${formatMoney(sumTRY, 'TRY')} <span class="header-sub">(${formatMoney(sumTRY / state.eurRate, 'EUR')})</span></span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${pct}%"></div>
+              </div>
+            `;
+            barsContainer.appendChild(row);
+          });
+        }
+
+        renderSixMonthChart(statsType);
+      }
+
+      function renderSixMonthChart(type) {
+        const monthsTR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+        const buckets = [];
+        const now = new Date();
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const key = d.toISOString().slice(0, 7);
+          const label = monthsTR[d.getMonth()];
+          const totalTRY = state.transactions
+            .filter(t => t.type === type && (t.date || '').startsWith(key))
+            .reduce((s, t) => s + toTRY(t.amount, t.currency), 0);
+          buckets.push({ key, label, totalTRY });
+        }
+
+        if (!selectedChartMonthKey || !buckets.some(b => b.key === selectedChartMonthKey)) {
+          selectedChartMonthKey = buckets[buckets.length - 1].key;
+        }
+
+        const maxVal = Math.max(...buckets.map(b => b.totalTRY), 1);
+        const chartWrap = document.getElementById('stats-bar-chart');
+        const labelsWrap = document.getElementById('stats-bar-labels');
+        chartWrap.innerHTML = '';
+        labelsWrap.innerHTML = '';
+
+        buckets.forEach(b => {
+          const heightPct = Math.max(4, Math.round((b.totalTRY / maxVal) * 100));
+          const isSel = b.key === selectedChartMonthKey;
+          if (isSel) {
+            document.getElementById('chart-selected-readout').textContent =
+              b.label + ': ' + formatMoney(b.totalTRY, 'TRY') + ' (' + formatMoney(b.totalTRY / state.eurRate, 'EUR') + ')';
+          }
+
+          const col = document.createElement('div');
+          col.className = 'bar-col' + (isSel ? ' selected' : '');
+          col.innerHTML = `<div class="bar-stick" style="height:${heightPct}%"></div>`;
+          col.addEventListener('click', () => {
+            selectedChartMonthKey = b.key;
+            renderSixMonthChart(type);
+          });
+          chartWrap.appendChild(col);
+
+          const lbl = document.createElement('div');
+          lbl.className = 'bar-label';
+          lbl.textContent = b.label;
+          labelsWrap.appendChild(lbl);
         });
       }
-      saveState(state);
-      closeModal();
-      render();
-    }
 
-    function deleteAccount(accId) {
-      state.accounts = state.accounts.filter(a => a.id !== accId);
-      saveState(state);
-      closeModal();
-      render();
-    }
+      // ==================== RENDER: RECURRING ====================
+      function renderRecurring() {
+        let monthlyTRY = 0;
+        let activeCount = 0;
 
-    let draftCatIcon = 'bag';
-    function openCategoryModal() {
-      draftCatIcon = 'bag';
-      const iconKeys = ['cart', 'utensils', 'coffee', 'car', 'home', 'zap', 'repeat', 'bag', 'plane', 'heart', 'book', 'piggy'];
-      openModal(`
-        <div class="sheet-title">Yeni Kategori</div>
-        <div class="form-group">
-          <label class="form-label">Kategori Adı</label>
-          <input type="text" id="catNameInput" placeholder="Örn: Evcil Hayvan" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Alt Kategoriler (Virgülle ayırın)</label>
-          <input type="text" id="catSubsInput" placeholder="Örn: Mama, Veteriner" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">İkon Seç</label>
-          <div class="icon-picker-grid">
-            ${iconKeys.map(k => `
-              <button type="button" class="icon-opt ${k === draftCatIcon ? 'selected' : ''}" onclick="draftCatIcon='${k}';document.querySelectorAll('.icon-opt').forEach(el=>el.classList.remove('selected'));this.classList.add('selected')">
-                ${ICONS[k]}
-              </button>
-            `).join('')}
-          </div>
-        </div>
-        <button class="btn-full" onclick="saveCategory()">Kategoriyi Oluştur</button>
-      `);
-    }
+        state.recurring.forEach(r => {
+          if (!r.active) return;
+          activeCount++;
+          const baseTRY = toTRY(r.amount, r.currency);
+          if (r.cycle === 'weekly') monthlyTRY += baseTRY * 4.33;
+          else if (r.cycle === 'yearly') monthlyTRY += baseTRY / 12;
+          else monthlyTRY += baseTRY;
+        });
 
-    function saveCategory() {
-      const name = document.getElementById('catNameInput').value.trim();
-      if (!name) return;
-      const subsRaw = document.getElementById('catSubsInput').value;
-      const subs = subsRaw ? subsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
-      state.categories.push({
-        id: 'cat_' + Date.now(),
-        name,
-        icon: draftCatIcon,
-        subs
-      });
-      saveState(state);
-      closeModal();
-      render();
-    }
+        document.getElementById('rec-monthly-try').textContent = formatMoney(monthlyTRY, 'TRY');
+        document.getElementById('rec-monthly-eur').textContent = formatMoney(monthlyTRY / state.eurRate, 'EUR');
+        document.getElementById('rec-yearly-try').textContent = formatMoney(monthlyTRY * 12, 'TRY');
+        document.getElementById('rec-yearly-eur').textContent = formatMoney((monthlyTRY * 12) / state.eurRate, 'EUR');
+        document.getElementById('rec-active-count').textContent = activeCount + ' Aktif';
 
-    function openRecurringModal() {
-      openModal(`
-        <div class="sheet-title">Yeni Düzenli Ödeme</div>
-        <div class="form-group">
-          <label class="form-label">Başlık</label>
-          <input type="text" id="recTitleInput" placeholder="Örn: Dijital Üyelik" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Tutar</label>
-          <input type="number" inputmode="decimal" id="recAmountInput" placeholder="0" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Para Birimi & Periyot</label>
-          <div style="display:flex;gap:8px;">
-            <select id="recCurrSelect">
-              <option value="TRY">₺ TRY</option>
-              <option value="EUR">€ EUR</option>
-            </select>
-            <select id="recPeriodSelect">
-              <option value="Aylık">Aylık</option>
-              <option value="Haftalık">Haftalık</option>
-              <option value="Yıllık">Yıllık</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Kategori & Hesap</label>
-          <div style="display:flex;gap:8px;">
-            <select id="recCatSelect">
-              ${state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
-            </select>
-            <select id="recAccSelect">
-              ${state.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('')}
-            </select>
-          </div>
-        </div>
-        <button class="btn-full" onclick="saveRecurring()">Kaydet</button>
-      `);
-    }
+        const list = document.getElementById('recurring-list');
+        list.innerHTML = '';
 
-    function saveRecurring() {
-      const title = document.getElementById('recTitleInput').value.trim();
-      const amount = parseFloat(document.getElementById('recAmountInput').value);
-      if (!title || !amount) return;
+        if (state.recurring.length === 0) {
+          list.innerHTML = '<div class="empty-state">Henüz düzenli ödeme tanımlanmadı. "+ Düzenli Ödeme" ile aboneliklerini ekleyebilirsin.</div>';
+          return;
+        }
 
-      state.recurring.push({
-        id: 'rec_' + Date.now(),
-        title,
-        amount,
-        currency: document.getElementById('recCurrSelect').value,
-        period: document.getElementById('recPeriodSelect').value,
-        categoryId: document.getElementById('recCatSelect').value,
-        accountId: document.getElementById('recAccSelect').value,
-        active: true
-      });
-      saveState(state);
-      closeModal();
-      render();
-    }
+        const cycleMap = { monthly: 'Aylık', weekly: 'Haftalık', yearly: 'Yıllık' };
 
-    function toggleRecurring(id) {
-      const r = state.recurring.find(x => x.id === id);
-      if (r) {
-        r.active = !r.active;
-        saveState(state);
-        render();
+        state.recurring.forEach(rec => {
+          const cat = state.categories.find(c => c.id === rec.categoryId) || { name: 'Kategori', icon: 'repeat' };
+          const acc = state.accounts.find(a => a.id === rec.accountId) || { name: 'Hesap' };
+
+          const card = document.createElement('div');
+          card.className = 'rec-card' + (rec.active ? '' : ' paused');
+          card.innerHTML = `
+            <div class="rec-top">
+              <div class="tx-left">
+                <div class="tx-icon">${ICONS[cat.icon] || ICONS.repeat}</div>
+                <div class="tx-info">
+                  <div class="tx-title">${escapeHtml(rec.title)}</div>
+                  <div class="tx-meta">${cycleMap[rec.cycle] || 'Aylık'} · ${escapeHtml(acc.name)} · ${escapeHtml(cat.name)}</div>
+                </div>
+              </div>
+              <div class="tx-val tabular" style="font-size:14px;">${formatMoney(rec.amount, rec.currency)}</div>
+            </div>
+            <div class="rec-actions">
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn-mini" data-action="toggle">${rec.active ? 'Aktif' : 'Duraklatıldı'}</button>
+                <button type="button" class="btn-mini" data-action="delete">Sil</button>
+              </div>
+              <button type="button" class="btn-mini primary" data-action="log">Şimdi İşle</button>
+            </div>
+          `;
+
+          card.querySelector('[data-action="toggle"]').addEventListener('click', () => {
+            rec.active = !rec.active;
+            saveState(state);
+            renderRecurring();
+            showToast(rec.active ? 'Ödeme aktifleştirildi' : 'Ödeme duraklatıldı');
+          });
+
+          card.querySelector('[data-action="delete"]').addEventListener('click', () => {
+            state.recurring = state.recurring.filter(item => item.id !== rec.id);
+            saveState(state);
+            renderRecurring();
+            showToast('Düzenli ödeme silindi');
+          });
+
+          card.querySelector('[data-action="log"]').addEventListener('click', () => {
+            logRecurringPayment(rec);
+          });
+
+          list.appendChild(card);
+        });
       }
-    }
 
-    function executeRecurring(id) {
-      const r = state.recurring.find(x => x.id === id);
-      if (!r) return;
-      const acc = state.accounts.find(a => a.id === r.accountId) || state.accounts[0];
-      if (acc) acc.balance -= r.amount;
-
-      state.transactions.unshift({
-        id: 'tx_' + Date.now(),
-        type: 'expense',
-        amount: r.amount,
-        currency: r.currency,
-        accountId: acc ? acc.id : '',
-        categoryId: r.categoryId,
-        sub: '',
-        note: r.title,
-        date: new Date().toISOString().split('T')[0]
-      });
-      saveState(state);
-      switchTab('home');
-    }
-
-    function openRateModal() {
-      openModal(`
-        <div class="sheet-title">Euro / TL Kuru Güncelle</div>
-        <div class="form-group">
-          <label class="form-label">1 Euro (€) kaç Türk Lirası (₺)?</label>
-          <input type="number" step="0.01" inputmode="decimal" id="rateInput" value="${state.eurRate}" />
-        </div>
-        <button class="btn-full" onclick="saveRate()">Kuru Güncelle</button>
-      `);
-    }
-
-    function saveRate() {
-      const val = parseFloat(document.getElementById('rateInput').value);
-      if (val && val > 0) {
-        state.eurRate = val;
+      function logRecurringPayment(rec) {
+        const acc = state.accounts.find(a => a.id === rec.accountId) || state.accounts[0];
+        if (!acc) {
+          showToast('Önce bir hesap oluşturun');
+          return;
+        }
+        const tx = {
+          id: 'tx_' + Date.now(),
+          type: 'expense',
+          amount: Number(rec.amount),
+          currency: acc.currency,
+          accountId: acc.id,
+          categoryId: rec.categoryId,
+          subcategory: rec.subcategory || '',
+          note: rec.title + ' (Düzenli)',
+          date: getDateOffset(0)
+        };
+        acc.balance = Number(acc.balance) - Number(rec.amount);
+        state.transactions.unshift(tx);
         saveState(state);
-        closeModal();
-        render();
+        renderAll();
+        showToast(rec.title + ' işlendi ve hesaptan düşüldü');
       }
-    }
 
-    function toggleTheme() {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      applyTheme();
-      saveState(state);
-      render();
-    }
+      // ==================== RENDER: SETTINGS ====================
+      function renderSettings() {
+        document.getElementById('settings-rate-badge').textContent =
+          '1 € = ' + state.eurRate.toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + ' ₺';
+        document.getElementById('btn-toggle-theme').textContent = state.theme === 'light' ? 'Aydınlık Mod' : 'Koyu Mod';
+        document.getElementById('btn-toggle-week').textContent = state.weekStart;
 
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'minimal-finans-yedek-' + new Date().toISOString().split('T')[0] + '.json';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
+        const catList = document.getElementById('settings-categories-list');
+        catList.innerHTML = '';
 
-    function handleImportFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (parsed && parsed.accounts && parsed.categories) {
-            saveState(parsed);
-            applyTheme();
-            render();
+        state.categories.forEach(cat => {
+          const row = document.createElement('div');
+          row.className = 'settings-row clickable';
+          const subsText = (cat.subcategories && cat.subcategories.length > 0)
+            ? cat.subcategories.join(', ')
+            : 'Alt kategori yok';
+          row.innerHTML = `
+            <div class="tx-left">
+              <div class="tx-icon">${ICONS[cat.icon] || ICONS.tag}</div>
+              <div class="tx-info">
+                <div class="tx-title">${escapeHtml(cat.name)} <span class="acc-badge">${cat.type === 'income' ? 'Gelir' : 'Gider'}</span></div>
+                <div class="tx-meta">${escapeHtml(subsText)}</div>
+              </div>
+            </div>
+            <button type="button" class="btn-mini">Yönet</button>
+          `;
+          row.addEventListener('click', () => openCategoryDetail(cat.id));
+          catList.appendChild(row);
+        });
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderHome();
+        renderStats();
+        renderRecurring();
+        renderSettings();
+      }
+
+      // ==================== UNIFIED FAB (+) MODAL ====================
+      function openFabModal(initialMode, presetCategoryId) {
+        fabMode = initialMode || 'tx';
+
+        if (fabMode === 'tx') {
+          if (state.accounts.length === 0) {
+            fabMode = 'account';
+            showToast('Önce bir hesap oluşturun');
+          } else {
+            txFormType = 'expense';
+            if (presetCategoryId) {
+              const found = state.categories.find(c => c.id === presetCategoryId);
+              if (found) {
+                txFormType = found.type;
+                txSelectedCategoryId = found.id;
+              }
+            }
+            if (!txSelectedAccountId || !state.accounts.some(a => a.id === txSelectedAccountId)) {
+              txSelectedAccountId = state.accounts[0].id;
+            }
+            txSelectedSubcat = '';
+            document.getElementById('tx-amount-input').value = '';
+            document.getElementById('tx-note-input').value = '';
+            document.getElementById('tx-date-input').value = getDateOffset(0);
           }
-        } catch (err) {}
-      };
-      reader.readAsText(file);
-    }
+        }
 
-    function resetDemoData() {
-      const fresh = getSeedData();
-      saveState(fresh);
-      applyTheme();
-      render();
-    }
+        // Reset quick account & quick category fields
+        document.getElementById('fab-acc-name').value = '';
+        document.getElementById('fab-acc-balance').value = '';
+        fabAccCurrency = 'TRY';
+        fabAccIcon = 'card';
 
-    render();
+        document.getElementById('fab-cat-name').value = '';
+        document.getElementById('fab-cat-subs').value = '';
+        fabCatType = 'expense';
+        fabCatIcon = 'tag';
+
+        syncFabModalUI();
+        openModal('modal-tx');
+      }
+
+      function syncFabModalUI() {
+        document.querySelectorAll('#fab-mode-seg .seg-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.mode === fabMode);
+        });
+
+        document.getElementById('fab-panel-tx').style.display = fabMode === 'tx' ? 'block' : 'none';
+        document.getElementById('fab-panel-account').style.display = fabMode === 'account' ? 'block' : 'none';
+        document.getElementById('fab-panel-category').style.display = fabMode === 'category' ? 'block' : 'none';
+
+        const titles = { tx: 'Yeni İşlem', account: 'Yeni Hesap', category: 'Yeni Kategori' };
+        document.getElementById('fab-sheet-title').textContent = titles[fabMode] || 'Hızlı Ekle';
+
+        if (fabMode === 'tx') {
+          syncTxFormUI();
+        } else if (fabMode === 'account') {
+          document.querySelectorAll('#fab-acc-currency-seg .seg-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.val === fabAccCurrency);
+          });
+          const grid = document.getElementById('fab-acc-icon-grid');
+          grid.innerHTML = '';
+          ['card', 'bank', 'wallet', 'vault', 'briefcase', 'trending'].forEach(key => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'icon-option' + (key === fabAccIcon ? ' active' : '');
+            btn.innerHTML = ICONS[key];
+            btn.addEventListener('click', () => {
+              fabAccIcon = key;
+              syncFabModalUI();
+            });
+            grid.appendChild(btn);
+          });
+        } else if (fabMode === 'category') {
+          document.querySelectorAll('#fab-cat-type-seg .seg-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.val === fabCatType);
+          });
+          const grid = document.getElementById('fab-cat-icon-grid');
+          grid.innerHTML = '';
+          ICON_KEYS.forEach(key => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'icon-option' + (key === fabCatIcon ? ' active' : '');
+            btn.innerHTML = ICONS[key];
+            btn.addEventListener('click', () => {
+              fabCatIcon = key;
+              syncFabModalUI();
+            });
+            grid.appendChild(btn);
+          });
+        }
+      }
+
+      function syncTxFormUI() {
+        document.querySelectorAll('#tx-type-seg .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.val === txFormType);
+        });
+
+        const accPills = document.getElementById('tx-account-pills');
+        accPills.innerHTML = '';
+        state.accounts.forEach(acc => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'choice-pill' + (acc.id === txSelectedAccountId ? ' active' : '');
+          pill.textContent = acc.name + ' (' + (acc.currency === 'EUR' ? '€' : '₺') + ')';
+          pill.addEventListener('click', () => {
+            txSelectedAccountId = acc.id;
+            syncTxFormUI();
+          });
+          accPills.appendChild(pill);
+        });
+
+        const activeAcc = state.accounts.find(a => a.id === txSelectedAccountId) || state.accounts[0];
+        document.getElementById('tx-currency-symbol').textContent = activeAcc && activeAcc.currency === 'EUR' ? '€' : '₺';
+
+        const filteredCats = state.categories.filter(c => c.type === txFormType);
+        if (!filteredCats.some(c => c.id === txSelectedCategoryId)) {
+          txSelectedCategoryId = filteredCats[0] ? filteredCats[0].id : '';
+          txSelectedSubcat = '';
+        }
+
+        const catPills = document.getElementById('tx-category-pills');
+        catPills.innerHTML = '';
+        filteredCats.forEach(cat => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'choice-pill' + (cat.id === txSelectedCategoryId ? ' active' : '');
+          pill.innerHTML = `${ICONS[cat.icon] || ICONS.tag}<span>${escapeHtml(cat.name)}</span>`;
+          pill.addEventListener('click', () => {
+            txSelectedCategoryId = cat.id;
+            txSelectedSubcat = '';
+            syncTxFormUI();
+          });
+          catPills.appendChild(pill);
+        });
+
+        const activeCat = filteredCats.find(c => c.id === txSelectedCategoryId);
+        const subGroup = document.getElementById('tx-subcat-group');
+        const subPills = document.getElementById('tx-subcat-pills');
+        if (activeCat && activeCat.subcategories && activeCat.subcategories.length > 0) {
+          subGroup.style.display = 'block';
+          subPills.innerHTML = '';
+          activeCat.subcategories.forEach(sub => {
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = 'choice-pill' + (txSelectedSubcat === sub ? ' active' : '');
+            pill.textContent = sub;
+            pill.addEventListener('click', () => {
+              txSelectedSubcat = txSelectedSubcat === sub ? '' : sub;
+              syncTxFormUI();
+            });
+            subPills.appendChild(pill);
+          });
+        } else {
+          subGroup.style.display = 'none';
+        }
+      }
+
+      function saveTransaction() {
+        const amount = parseFloat(document.getElementById('tx-amount-input').value);
+        if (!amount || amount <= 0) {
+          showToast('Geçerli bir tutar girin');
+          return;
+        }
+        const acc = state.accounts.find(a => a.id === txSelectedAccountId);
+        if (!acc) {
+          showToast('Lütfen bir hesap seçin');
+          return;
+        }
+        const note = document.getElementById('tx-note-input').value.trim();
+        const date = document.getElementById('tx-date-input').value || getDateOffset(0);
+
+        const tx = {
+          id: 'tx_' + Date.now(),
+          type: txFormType,
+          amount: amount,
+          currency: acc.currency,
+          accountId: acc.id,
+          categoryId: txSelectedCategoryId,
+          subcategory: txSelectedSubcat,
+          note: note,
+          date: date
+        };
+
+        if (txFormType === 'expense') {
+          acc.balance = Number(acc.balance) - amount;
+        } else {
+          acc.balance = Number(acc.balance) + amount;
+        }
+
+        state.transactions.unshift(tx);
+        saveState(state);
+        closeModal('modal-tx');
+        renderAll();
+        showToast(txFormType === 'expense' ? 'Harcama kaydedildi' : 'Gelir eklendi');
+      }
+
+      function saveFabAccount() {
+        const name = document.getElementById('fab-acc-name').value.trim();
+        const balance = parseFloat(document.getElementById('fab-acc-balance').value) || 0;
+        if (!name) {
+          showToast('Hesap adı girin');
+          return;
+        }
+        const newId = 'acc_' + Date.now();
+        state.accounts.push({
+          id: newId,
+          name: name,
+          currency: fabAccCurrency,
+          balance: balance,
+          icon: fabAccIcon
+        });
+        txSelectedAccountId = newId;
+        saveState(state);
+        closeModal('modal-tx');
+        renderAll();
+        showToast('Hesap oluşturuldu: ' + name);
+      }
+
+      function saveFabCategory() {
+        const name = document.getElementById('fab-cat-name').value.trim();
+        if (!name) {
+          showToast('Kategori adı girin');
+          return;
+        }
+        const subs = document.getElementById('fab-cat-subs').value
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean);
+
+        const newId = 'cat_' + Date.now();
+        state.categories.push({
+          id: newId,
+          name: name,
+          type: fabCatType,
+          icon: fabCatIcon,
+          subcategories: subs
+        });
+        txSelectedCategoryId = newId;
+        saveState(state);
+        closeModal('modal-tx');
+        renderAll();
+        showToast('Kategori oluşturuldu: ' + name);
+      }
+
+      function deleteTransaction(txId) {
+        const idx = state.transactions.findIndex(t => t.id === txId);
+        if (idx === -1) return;
+        const tx = state.transactions[idx];
+        const acc = state.accounts.find(a => a.id === tx.accountId);
+        if (acc) {
+          if (tx.type === 'expense') acc.balance = Number(acc.balance) + Number(tx.amount);
+          else acc.balance = Number(acc.balance) - Number(tx.amount);
+        }
+        state.transactions.splice(idx, 1);
+        saveState(state);
+        renderAll();
+        if (document.getElementById('modal-cat-detail').classList.contains('open') && detailCategoryId) {
+          renderCategoryDetailContent();
+        }
+        showToast('İşlem silindi ve bakiye güncellendi');
+      }
+
+      // ==================== CATEGORY DETAIL & SUBCATEGORIES ====================
+      function openCategoryDetail(catId) {
+        detailCategoryId = catId;
+        detailSubcatFilter = 'ALL';
+        document.getElementById('input-new-subcat').value = '';
+        renderCategoryDetailContent();
+        openModal('modal-cat-detail');
+      }
+
+      function renderCategoryDetailContent() {
+        const cat = state.categories.find(c => c.id === detailCategoryId);
+        if (!cat) return;
+
+        document.getElementById('detail-cat-icon').innerHTML = ICONS[cat.icon] || ICONS.tag;
+        document.getElementById('detail-cat-name').textContent = cat.name;
+
+        const subPills = document.getElementById('detail-subcat-pills');
+        subPills.innerHTML = '';
+
+        const allPill = document.createElement('button');
+        allPill.type = 'button';
+        allPill.className = 'choice-pill' + (detailSubcatFilter === 'ALL' ? ' active' : '');
+        allPill.textContent = 'Tümü';
+        allPill.addEventListener('click', () => {
+          detailSubcatFilter = 'ALL';
+          renderCategoryDetailContent();
+        });
+        subPills.appendChild(allPill);
+
+        (cat.subcategories || []).forEach(sub => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'choice-pill' + (detailSubcatFilter === sub ? ' active' : '');
+          pill.textContent = sub;
+          pill.addEventListener('click', () => {
+            detailSubcatFilter = sub;
+            renderCategoryDetailContent();
+          });
+          subPills.appendChild(pill);
+        });
+
+        let catTxs = state.transactions.filter(t => t.categoryId === cat.id);
+        if (detailSubcatFilter !== 'ALL') {
+          catTxs = catTxs.filter(t => t.subcategory === detailSubcatFilter);
+        }
+        catTxs.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        const totalTRY = catTxs.reduce((s, t) => s + toTRY(t.amount, t.currency), 0);
+        document.getElementById('detail-cat-total').textContent =
+          'Toplam: ' + formatMoney(totalTRY, 'TRY') + ' (' + formatMoney(totalTRY / state.eurRate, 'EUR') + ')';
+
+        const listEl = document.getElementById('detail-cat-tx-list');
+        listEl.innerHTML = '';
+        if (catTxs.length === 0) {
+          listEl.innerHTML = '<div class="empty-state">Bu filtrede henüz kayıtlı işlem yok.</div>';
+        } else {
+          catTxs.forEach(tx => listEl.appendChild(buildTransactionRow(tx)));
+        }
+      }
+
+      function addSubcategoryToDetail() {
+        const input = document.getElementById('input-new-subcat');
+        const val = input.value.trim();
+        if (!val) return;
+        const cat = state.categories.find(c => c.id === detailCategoryId);
+        if (!cat) return;
+        if (!Array.isArray(cat.subcategories)) cat.subcategories = [];
+        if (cat.subcategories.some(s => s.toLowerCase() === val.toLowerCase())) {
+          showToast('Bu alt kategori zaten var');
+          return;
+        }
+        cat.subcategories.push(val);
+        input.value = '';
+        saveState(state);
+        renderAll();
+        renderCategoryDetailContent();
+        showToast('Alt kategori eklendi: ' + val);
+      }
+
+      // ==================== ACCOUNTS MODAL ====================
+      function openAccountsModal(editAccId) {
+        resetAccountForm();
+        renderManageAccountsList();
+        renderAccIconGrid();
+        if (editAccId) {
+          startEditAccount(editAccId);
+        }
+        openModal('modal-accounts');
+      }
+
+      function renderManageAccountsList() {
+        const wrap = document.getElementById('manage-accounts-list');
+        wrap.innerHTML = '';
+        state.accounts.forEach(acc => {
+          const item = document.createElement('div');
+          item.className = 'tx-item';
+          item.style.marginBottom = '8px';
+          item.innerHTML = `
+            <div class="tx-left">
+              <div class="tx-icon">${ICONS[acc.icon] || ICONS.card}</div>
+              <div class="tx-info">
+                <div class="tx-title">${escapeHtml(acc.name)} <span class="acc-badge">${acc.currency}</span></div>
+                <div class="tx-meta tabular">${formatMoney(acc.balance, acc.currency)}</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-mini" data-act="edit">Düzenle</button>
+              <button type="button" class="btn-mini" data-act="del">Sil</button>
+            </div>
+          `;
+          item.querySelector('[data-act="edit"]').addEventListener('click', () => startEditAccount(acc.id));
+          item.querySelector('[data-act="del"]').addEventListener('click', () => {
+            if (state.accounts.length <= 1) {
+              showToast('En az 1 hesap kalmalıdır');
+              return;
+            }
+            state.accounts = state.accounts.filter(a => a.id !== acc.id);
+            saveState(state);
+            renderManageAccountsList();
+            renderAll();
+            showToast('Hesap silindi');
+          });
+          wrap.appendChild(item);
+        });
+      }
+
+      function renderAccIconGrid() {
+        const grid = document.getElementById('acc-icon-grid');
+        grid.innerHTML = '';
+        ['card', 'bank', 'wallet', 'vault', 'briefcase', 'trending'].forEach(key => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'icon-option' + (key === accFormIcon ? ' active' : '');
+          btn.innerHTML = ICONS[key];
+          btn.addEventListener('click', () => {
+            accFormIcon = key;
+            renderAccIconGrid();
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function startEditAccount(accId) {
+        const acc = state.accounts.find(a => a.id === accId);
+        if (!acc) return;
+        document.getElementById('edit-acc-id').value = acc.id;
+        document.getElementById('acc-form-heading').textContent = 'Hesabı Düzenle';
+        document.getElementById('input-acc-name').value = acc.name;
+        document.getElementById('input-acc-balance').value = acc.balance;
+        accFormCurrency = acc.currency;
+        accFormIcon = acc.icon;
+        document.querySelectorAll('#acc-currency-seg .seg-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.val === accFormCurrency);
+        });
+        renderAccIconGrid();
+        document.getElementById('btn-cancel-edit-acc').style.display = 'block';
+      }
+
+      function resetAccountForm() {
+        document.getElementById('edit-acc-id').value = '';
+        document.getElementById('acc-form-heading').textContent = 'Yeni Sanal Hesap Ekle';
+        document.getElementById('input-acc-name').value = '';
+        document.getElementById('input-acc-balance').value = '';
+        accFormCurrency = 'TRY';
+        accFormIcon = 'card';
+        document.querySelectorAll('#acc-currency-seg .seg-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.val === 'TRY');
+        });
+        renderAccIconGrid();
+        document.getElementById('btn-cancel-edit-acc').style.display = 'none';
+      }
+
+      function saveAccount() {
+        const editId = document.getElementById('edit-acc-id').value;
+        const name = document.getElementById('input-acc-name').value.trim();
+        const balance = parseFloat(document.getElementById('input-acc-balance').value) || 0;
+        if (!name) {
+          showToast('Hesap adı girin');
+          return;
+        }
+        if (editId) {
+          const acc = state.accounts.find(a => a.id === editId);
+          if (acc) {
+            acc.name = name;
+            acc.currency = accFormCurrency;
+            acc.balance = balance;
+            acc.icon = accFormIcon;
+          }
+          showToast('Hesap güncellendi');
+        } else {
+          state.accounts.push({
+            id: 'acc_' + Date.now(),
+            name: name,
+            currency: accFormCurrency,
+            balance: balance,
+            icon: accFormIcon
+          });
+          showToast('Yeni hesap eklendi');
+        }
+        saveState(state);
+        resetAccountForm();
+        renderManageAccountsList();
+        renderAll();
+      }
+
+      // ==================== RECURRING MODAL ====================
+      function openRecurringModal() {
+        if (state.accounts.length === 0) {
+          showToast('Önce en az bir hesap ekleyin');
+          return;
+        }
+        document.getElementById('rec-title-input').value = '';
+        document.getElementById('rec-amount-input').value = '';
+        document.getElementById('rec-cycle-select').value = 'monthly';
+
+        const accSelect = document.getElementById('rec-account-select');
+        accSelect.innerHTML = state.accounts
+          .map(a => `<option value="${a.id}">${escapeHtml(a.name)} (${a.currency})</option>`)
+          .join('');
+
+        const expenseCats = state.categories.filter(c => c.type === 'expense');
+        const catSelect = document.getElementById('rec-category-select');
+        catSelect.innerHTML = expenseCats
+          .map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+          .join('');
+
+        updateRecSubcatSelect();
+        openModal('modal-recurring');
+      }
+
+      function updateRecSubcatSelect() {
+        const catId = document.getElementById('rec-category-select').value;
+        const cat = state.categories.find(c => c.id === catId);
+        const subSelect = document.getElementById('rec-subcat-select');
+        const subs = (cat && cat.subcategories) || [];
+        subSelect.innerHTML = '<option value="">Yok</option>' +
+          subs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      }
+
+      function saveRecurring() {
+        const title = document.getElementById('rec-title-input').value.trim();
+        const amount = parseFloat(document.getElementById('rec-amount-input').value);
+        const cycle = document.getElementById('rec-cycle-select').value;
+        const accountId = document.getElementById('rec-account-select').value;
+        const categoryId = document.getElementById('rec-category-select').value;
+        const subcategory = document.getElementById('rec-subcat-select').value;
+
+        if (!title || !amount || amount <= 0) {
+          showToast('Başlık ve geçerli tutar girin');
+          return;
+        }
+        const acc = state.accounts.find(a => a.id === accountId) || state.accounts[0];
+        state.recurring.unshift({
+          id: 'rec_' + Date.now(),
+          title: title,
+          amount: amount,
+          currency: acc ? acc.currency : 'TRY',
+          cycle: cycle,
+          accountId: accountId,
+          categoryId: categoryId,
+          subcategory: subcategory,
+          active: true
+        });
+        saveState(state);
+        closeModal('modal-recurring');
+        renderRecurring();
+        showToast('Düzenli ödeme eklendi');
+      }
+
+      function openRateModal() {
+        document.getElementById('input-eur-rate').value = state.eurRate;
+        openModal('modal-rate');
+      }
+
+      // ==================== EVENT BINDINGS ====================
+      function initEvents() {
+        const tabTitles = {
+          home: 'Ana Sayfa',
+          stats: 'İstatistikler',
+          recurring: 'Düzenli Ödemeler',
+          settings: 'Ayarlar'
+        };
+
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeTab = btn.dataset.tab;
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.view-container').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-' + activeTab).classList.add('active');
+            document.getElementById('header-page-title').textContent = tabTitles[activeTab] || 'Ana Sayfa';
+            renderAll();
+          });
+        });
+
+        document.querySelectorAll('[data-close]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) backdrop.classList.remove('open');
+          });
+        });
+
+        // Home interactions
+        document.getElementById('btn-toggle-hero-currency').addEventListener('click', () => {
+          heroDisplayCurrency = heroDisplayCurrency === 'TRY' ? 'EUR' : 'TRY';
+          renderHome();
+        });
+        document.getElementById('btn-manage-accounts').addEventListener('click', () => openAccountsModal());
+        document.getElementById('btn-open-tx-modal').addEventListener('click', () => openFabModal('tx'));
+        document.getElementById('btn-rate-pill').addEventListener('click', openRateModal);
+        document.getElementById('btn-open-new-cat').addEventListener('click', () => openFabModal('category'));
+
+        document.getElementById('btn-see-all-stats').addEventListener('click', () => {
+          statsType = 'all';
+          document.querySelectorAll('#stats-type-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === 'all'));
+          document.querySelector('.nav-item[data-tab="stats"]').click();
+        });
+
+        // Rate modal
+        document.querySelectorAll('#quick-rate-pills .choice-pill').forEach(p => {
+          p.addEventListener('click', () => {
+            document.getElementById('input-eur-rate').value = p.dataset.rate;
+          });
+        });
+        document.getElementById('btn-save-rate').addEventListener('click', () => {
+          const val = parseFloat(document.getElementById('input-eur-rate').value);
+          if (!val || val <= 0) {
+            showToast('Geçerli bir kur değeri girin');
+            return;
+          }
+          state.eurRate = val;
+          saveState(state);
+          closeModal('modal-rate');
+          renderAll();
+          showToast('Kur güncellendi: 1 € = ' + val.toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + ' ₺');
+        });
+
+        // FAB mode tabs
+        document.querySelectorAll('#fab-mode-seg .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            fabMode = btn.dataset.mode;
+            syncFabModalUI();
+          });
+        });
+
+        // FAB Tx sub-panel
+        document.querySelectorAll('#tx-type-seg .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            txFormType = btn.dataset.val;
+            syncTxFormUI();
+          });
+        });
+        document.getElementById('btn-save-tx').addEventListener('click', saveTransaction);
+
+        // FAB Account sub-panel
+        document.querySelectorAll('#fab-acc-currency-seg .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            fabAccCurrency = btn.dataset.val;
+            syncFabModalUI();
+          });
+        });
+        document.getElementById('btn-fab-save-account').addEventListener('click', saveFabAccount);
+
+        // FAB Category sub-panel
+        document.querySelectorAll('#fab-cat-type-seg .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            fabCatType = btn.dataset.val;
+            syncFabModalUI();
+          });
+        });
+        document.getElementById('btn-fab-save-cat').addEventListener('click', saveFabCategory);
+
+        // Category detail modal
+        document.getElementById('btn-add-subcat').addEventListener('click', addSubcategoryToDetail);
+        document.getElementById('btn-add-tx-in-cat').addEventListener('click', () => {
+          const targetCat = detailCategoryId;
+          closeModal('modal-cat-detail');
+          openFabModal('tx', targetCat);
+        });
+
+        // Accounts modal
+        document.querySelectorAll('#acc-currency-seg .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            accFormCurrency = btn.dataset.val;
+            document.querySelectorAll('#acc-currency-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === accFormCurrency));
+          });
+        });
+        document.getElementById('btn-save-account').addEventListener('click', saveAccount);
+        document.getElementById('btn-cancel-edit-acc').addEventListener('click', resetAccountForm);
+
+        // Stats controls
+        document.querySelectorAll('#stats-type-seg .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            statsType = btn.dataset.val;
+            document.querySelectorAll('#stats-type-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === statsType));
+            renderStats();
+          });
+        });
+        document.querySelectorAll('#stats-period-seg .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            statsPeriod = btn.dataset.val;
+            document.querySelectorAll('#stats-period-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === statsPeriod));
+            renderStats();
+          });
+        });
+
+        // Recurring modal
+        document.getElementById('btn-open-rec-modal').addEventListener('click', openRecurringModal);
+        document.getElementById('rec-category-select').addEventListener('change', updateRecSubcatSelect);
+        document.getElementById('btn-save-recurring').addEventListener('click', saveRecurring);
+
+        // Settings
+        document.getElementById('settings-rate-row').addEventListener('click', openRateModal);
+        document.getElementById('settings-add-cat-btn').addEventListener('click', () => openFabModal('category'));
+        document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          saveState(state);
+          renderAll();
+        });
+        document.getElementById('btn-toggle-week').addEventListener('click', () => {
+          state.weekStart = state.weekStart === 'Pazartesi' ? 'Pazar' : 'Pazartesi';
+          saveState(state);
+          renderSettings();
+        });
+
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+          try {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'minimalist-finans-yedek-' + getDateOffset(0) + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('JSON yedeği indirildi');
+          } catch (e) {
+            showToast('Dışa aktarma başarısız');
+          }
+        });
+
+        document.getElementById('import-json-input').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              state = migrateState(parsed);
+              saveState(state);
+              renderAll();
+              showToast('Yedek başarıyla yüklendi');
+            } catch (err) {
+              showToast('Geçersiz JSON dosyası');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('btn-load-sample').addEventListener('click', () => {
+          openConfirm(
+            'Örnek Verileri Yükle',
+            'Mevcut kayıtların yerine 6 aylık demo ₺ & € verileri yüklenecek. Devam edilsin mi?',
+            () => {
+              state = createSampleData();
+              saveState(state);
+              renderAll();
+              showToast('Örnek veriler yüklendi');
+            }
+          );
+        });
+
+        document.getElementById('btn-reset-all').addEventListener('click', () => {
+          openConfirm(
+            'Tüm Verileri Sıfırla',
+            'Tüm işlemler ve düzenli ödemeler silinecek, hesap bakiyeleri sıfırlanacak. Emin misiniz?',
+            () => {
+              state.transactions = [];
+              state.recurring = [];
+              state.accounts = state.accounts.map(a => ({ ...a, balance: 0 }));
+              saveState(state);
+              renderAll();
+              showToast('Tüm veriler sıfırlandı');
+            }
+          );
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          initEvents();
+          renderAll();
+        });
+      } else {
+        initEvents();
+        renderAll();
+      }
+    })();
   </script>
 </body>
 </html>
