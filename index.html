@@ -20,6 +20,7 @@
       --accent: #FFFFFF;
       --accent-inv: #000000;
       --danger: #FF5A5A;
+      --warning: #FBBF24;
       --success: #4ADE80;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -162,7 +163,24 @@
     .debt-hero-pill:active { transform: scale(0.97); }
     .debt-hero-pill strong { font-weight: 600; }
     .text-danger { color: var(--danger); }
+    .text-warning { color: var(--warning); }
     .text-success { color: var(--success); }
+
+    .limit-card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .limit-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
 
     .section-header {
       display: flex;
@@ -336,6 +354,7 @@
       flex-shrink: 0;
     }
     .tx-amount.income { color: var(--success); }
+    .tx-amount.transfer { color: var(--text-muted); }
 
     .pill-tabs {
       display: flex;
@@ -419,16 +438,58 @@
       font-weight: 700;
     }
 
+    /* Swipeable Debt Card */
+    .debt-swipe-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      margin-bottom: 10px;
+      background: var(--surface-elevated);
+      touch-action: pan-y;
+    }
+
+    .debt-swipe-actions {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: stretch;
+      z-index: 1;
+    }
+
+    .swipe-act-btn {
+      border: none;
+      padding: 0 11px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text);
+      background: var(--surface-elevated);
+    }
+
+    .swipe-act-btn.pay { background: var(--accent); color: var(--accent-inv); }
+    .swipe-act-btn.done { background: #14532D; color: #4ADE80; }
+    .swipe-act-btn.edit { background: #27272A; color: #FFFFFF; }
+    .swipe-act-btn.del { background: #7F1D1D; color: #FCA5A5; }
+
     .debt-card {
+      position: relative;
+      z-index: 2;
       background: var(--surface);
       border-radius: 18px;
       padding: 15px 16px;
-      margin-bottom: 10px;
       cursor: pointer;
-      transition: opacity 0.25s ease, transform 0.15s ease;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      will-change: transform;
     }
-    .debt-card:active { transform: scale(0.98); }
-    .debt-card.closed { opacity: 0.35; }
+    .debt-card.dragging { transition: none; }
+    .debt-card.closed { opacity: 0.45; }
 
     .debt-card-top {
       display: flex;
@@ -520,6 +581,9 @@
       border-radius: 999px;
       transition: width 0.3s ease;
     }
+
+    .progress-fill.warning { background: var(--warning); }
+    .progress-fill.danger { background: var(--danger); }
 
     .card-block {
       background: var(--surface);
@@ -658,6 +722,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .form-group {
@@ -691,6 +756,7 @@
       justify-content: space-between;
       cursor: pointer;
       margin-bottom: 12px;
+      gap: 10px;
     }
 
     .btn-full {
@@ -702,6 +768,19 @@
       padding: 15px;
       font-size: 15px;
       font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-secondary-full {
+      width: 100%;
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: none;
+      border-radius: 16px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
       margin-top: 8px;
     }
@@ -784,6 +863,13 @@
       font-size: 13px;
       padding: 28px 12px;
     }
+
+    .hint-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
   </style>
 </head>
 <body>
@@ -795,23 +881,23 @@
 
   <nav class="bottom-nav" id="bottomNav">
     <div class="bottom-nav-inner">
-      <button class="nav-btn active" data-tab="home" aria-label="Ana Sayfa">
+      <button class="nav-btn active" data-tab="home" aria-label="Home">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
         <span class="nav-dot"></span>
       </button>
-      <button class="nav-btn" data-tab="debts" aria-label="Borçlar ve Alacaklar">
+      <button class="nav-btn" data-tab="debts" aria-label="Debts">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
         <span class="nav-dot"></span>
       </button>
-      <button class="nav-btn" data-tab="stats" aria-label="İstatistikler">
+      <button class="nav-btn" data-tab="stats" aria-label="Stats">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         <span class="nav-dot"></span>
       </button>
-      <button class="nav-btn" data-tab="recurring" aria-label="Düzenli Ödemeler">
+      <button class="nav-btn" data-tab="recurring" aria-label="Recurring">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <span class="nav-dot"></span>
       </button>
-      <button class="nav-btn" data-tab="settings" aria-label="Ayarlar">
+      <button class="nav-btn" data-tab="settings" aria-label="Settings">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span class="nav-dot"></span>
       </button>
@@ -826,8 +912,456 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'minimal_finance_v6';
-      const LEGACY_STORAGE_KEYS = ['minimal_finance_v5', 'minimal_finance_prod_v1'];
+      const STORAGE_KEY = 'minimal_finance_v7';
+      const LEGACY_STORAGE_KEYS = ['minimal_finance_v6', 'minimal_finance_v5', 'minimal_finance_prod_v1'];
+
+      const I18N = {
+        tr: {
+          totalAssets: 'Toplam Varlık',
+          debtShort: 'Borç',
+          receivableShort: 'Alacak',
+          accounts: 'Hesaplar',
+          accountCount: 'hesap',
+          thisMonthCategories: 'Bu Ay Kategoriler',
+          monthlyLimitLabel: 'Aylık Harcama Limiti',
+          limitExceeded: 'Limit aşıldı',
+          limitNear: 'Limite yaklaşıldı',
+          setLimitHint: 'Limit tanımla',
+          recentTransactions: 'Son İşlemler',
+          noTransactions: 'Henüz işlem bulunmuyor.',
+          income: 'Gelir',
+          expense: 'Gider',
+          transfer: 'Transfer',
+          debtCategory: 'Borç & Alacak',
+          debtsAndReceivables: 'Borç & Alacak',
+          newBtn: '+ Yeni',
+          myDebts: 'Borçlarım',
+          myReceivables: 'Alacaklarım',
+          netStatus: 'Net Durum',
+          noOwed: 'Kayıtlı borcunuz bulunmuyor.',
+          noReceivable: 'Kayıtlı alacağınız bulunmuyor.',
+          payableTag: 'Verecek',
+          receivableTag: 'Alacak',
+          duePrefix: 'Vade',
+          closed: 'Kapandı',
+          completedPct: 'tamamlandı',
+          paidPrefix: 'Ödenen',
+          swipeHint: 'Kısayollar için kartı sola kaydırın',
+          payShort: 'Öde',
+          collectShort: 'Tahsil',
+          doneShort: 'Kapat',
+          editShort: 'Düzenle',
+          deleteShort: 'Sil',
+          stats: 'İstatistikler',
+          all: 'Tümü',
+          thisMonth: 'Bu Ay',
+          thisYear: 'Bu Yıl',
+          selectedPeriodTotal: 'Seçili Dönem Toplamı',
+          txCount: 'işlem',
+          last6Months: 'Son 6 Ay',
+          allTransactions: 'Tüm İşlemler',
+          categoryBreakdown: 'Kategori Dağılımı',
+          noRecordsPeriod: 'Bu dönemde kayıt yok.',
+          recurringPayments: 'Düzenli Ödemeler',
+          monthlyFixedLoad: 'Aylık Sabit Yük',
+          activeCount: 'aktif',
+          noRecurring: 'Kayıtlı düzenli ödeme yok.',
+          processBtn: 'İşle',
+          pauseBtn: 'Durdur',
+          resumeBtn: 'Aç',
+          settings: 'Ayarlar',
+          appearanceAndRate: 'Görünüm, Dil & Kur',
+          languageTitle: 'Uygulama Dili',
+          languageSub: 'Türkçe veya English arayüz',
+          defaultCurrencyTitle: 'Varsayılan Görünüm Birimi',
+          defaultCurrencySub: 'Ana ekranda gösterilen para birimi',
+          eurRateTitle: 'Euro / TL Kuru',
+          eurRateSub: 'Dönüşümlerde kullanılan kur',
+          fetchLiveRate: 'Canlı Kuru Çek',
+          fetchingRate: 'Çekiliyor...',
+          liveRateUpdated: 'Canlı kur güncellendi',
+          liveRateFailed: 'Canlı kur alınamadı, manuel girebilirsiniz.',
+          themeTitle: 'Tema',
+          themeSub: 'AMOLED Siyah veya Açık tema',
+          dark: 'Koyu',
+          light: 'Açık',
+          limitsCatsDebts: 'Limitler, Kategoriler & Hesaplar',
+          spendingLimitTitle: 'Aylık Harcama Limiti',
+          spendingLimitSub: 'Aylık maksimum harcama hedefi belirle',
+          limitOff: 'Kapalı',
+          addTransferTitle: 'Hesaplar Arası Para Aktarımı',
+          addTransferSub: '₺ ve € hesaplar arası kur dönüşümlü transfer',
+          addDebtTitle: 'Yeni Borç / Alacak Ekle',
+          addDebtSub: 'Kişi veya taksit takibi başlat',
+          addCategoryTitle: 'Yeni Kategori Ekle',
+          addCategorySub: 'İkon ve alt kategorilerle özelleştir',
+          addAccountTitle: 'Yeni Hesap Ekle',
+          addAccountSub: '₺ veya € banka / nakit hesabı',
+          addBtn: '+ Ekle',
+          dataManagement: 'Veri Yönetimi',
+          exportJsonTitle: 'Veriyi Dışa Aktar (JSON)',
+          exportJsonSub: 'Yedek dosyası indir',
+          downloadBtn: 'İndir',
+          importJsonTitle: 'Yedekten Geri Yükle',
+          importJsonSub: 'JSON dosyasından içe aktar',
+          uploadBtn: 'Yükle',
+          restoreV4Title: 'Eski Sürüm Verilerini Getir',
+          restoreV4Sub: 'İlk sürümde girdiğin kayıtlar',
+          restoreBtn: 'Getir',
+          resetDemoTitle: 'Örnek Verileri Sıfırla',
+          resetDemoSub: 'Başlangıç verilerine dön',
+          resetBtn: 'Sıfırla',
+          aboutSub: 'Yerel depolama · Sunucusuz gizli bütçe',
+          quickAddTitle: 'Yeni Ekle',
+          quickTxTitle: 'Harcama veya Gelir',
+          quickTxSub: 'Hesaptan gider düş veya gelir ekle',
+          quickTransferTitle: 'Hesaplar Arası Transfer',
+          quickTransferSub: 'TL / Euro hesaplar arası otomatik kurla aktar',
+          quickDebtTitle: 'Borç veya Alacak Ekle',
+          quickDebtSub: 'Verecek veya alacak kaydı oluştur',
+          quickAccTitle: 'Yeni Hesap',
+          quickAccSub: '₺ veya € sanal hesap oluştur',
+          quickCatTitle: 'Yeni Kategori',
+          quickCatSub: 'Özel harcama kategorisi tanımla',
+          addTxTitle: 'İşlem Ekle',
+          amountLabel: 'Tutar',
+          accountLabel: 'Hesap',
+          categoryLabel: 'Kategori',
+          subCategoryOpt: 'Alt Kategori (İsteğe Bağlı)',
+          noteLabel: 'Açıklama',
+          notePlaceholder: 'Örn: Haftalık market',
+          dateLabel: 'Tarih',
+          saveBtn: 'Kaydet',
+          txDetailTitle: 'İşlem Detayı',
+          deleteTxBtn: 'İşlemi Sil ve Bakiyeyi Düzelt',
+          subCategoriesLabel: 'Alt Kategoriler',
+          newSubPlaceholder: 'Yeni alt kategori...',
+          addPlainBtn: 'Ekle',
+          recentExpensesCount: 'Son Harcamalar',
+          noCategoryExpense: 'Bu kategoride henüz harcama yok.',
+          newDebtTitle: 'Yeni Borç / Alacak',
+          editDebtTitle: 'Borç / Alacak Düzenle',
+          owedTabLabel: 'Borcum (Vereceğim)',
+          receivableTabLabel: 'Alacağım',
+          personOwedLabel: 'Kime / Kurum Adı',
+          personReceivableLabel: 'Kimden Alınacak',
+          personPlaceholder: 'Örn: Kredi Kartı, Ahmet...',
+          totalAmountCurrLabel: 'Toplam Tutar & Para Birimi',
+          paidAmountLabel: 'Şu Ana Kadar Ödenen / Tahsil Edilen',
+          debtNoteLabel: 'Açıklama / Taksit Notu (İsteğe Bağlı)',
+          debtNotePlaceholder: 'Örn: 3 taksit, ortak yemek...',
+          dueDateLabel: 'Son Ödeme / Vade Tarihi (İsteğe Bağlı)',
+          initialAccountSyncTitle: 'Hesap Bakiyesine Yansıt',
+          initialOwedSyncSub: 'Başkasından borç aldım: Seçili hesaba gelir olarak ekle',
+          initialReceivableSyncSub: 'Başkasına borç verdim: Seçili hesaptan gider olarak düş',
+          onLabel: 'Açık',
+          offLabel: 'Kapalı',
+          owedBadge: 'Borcum',
+          receivableBadge: 'Alacağım',
+          remainingAmountLabel: 'Kalan Tutar',
+          totalPrefix: 'Toplam',
+          enterPayAmount: 'Ödeme Tutarı Gir',
+          enterCollectAmount: 'Tahsilat Tutarı Gir',
+          fullAmountBtn: 'Tamamı',
+          syncPayAccountTitle: 'Hesap Bakiyesine Yansıt',
+          syncPayOwedSub: 'Seçili hesaptan gider olarak düş (İstatistiklere işlenir)',
+          syncPayRecSub: 'Seçili hesaba gelir olarak ekle (İstatistiklere işlenir)',
+          relatedAccountLabel: 'İlgili Hesap',
+          savePaymentBtn: 'Ödemeyi Kaydet',
+          saveCollectionBtn: 'Tahsilatı Kaydet',
+          markCompletedBtn: 'Borcu Tamamlandı İşaretle',
+          paymentHistory: 'Ödeme Geçmişi',
+          partialPayNote: 'Kısmi ödeme',
+          closingPayNote: 'Kapanış ödemesi',
+          deleteRecordBtn: 'Kaydı Sil',
+          transferModalTitle: 'Hesaplar Arası Para Aktarımı',
+          fromAccountLabel: 'Gönderen Hesap',
+          toAccountLabel: 'Alıcı Hesap',
+          transferAmountLabel: 'Gönderilecek Tutar',
+          exchangeRateUsed: 'Uygulanan Kur',
+          targetReceivesLabel: 'Alıcı Hesaba Geçecek Tutar',
+          transferNotePlaceholder: 'Örn: Euro birikim aktarımı',
+          executeTransferBtn: 'Transferi Gerçekleştir',
+          limitModalTitle: 'Aylık Harcama Limiti',
+          limitAmountLabel: 'Aylık Limit Tutarı (0 = Kapalı)',
+          limitCurrLabel: 'Limit Para Birimi',
+          saveLimitBtn: 'Limiti Kaydet',
+          removeLimitBtn: 'Limiti Kaldır',
+          editAccountTitle: 'Hesabı Düzenle',
+          newAccountTitle: 'Yeni Hesap',
+          accountNameLabel: 'Hesap Adı (Gerçek bilgi girmeyin)',
+          accountNamePlaceholder: 'Örn: Birikim Kartım',
+          currencyLabel: 'Para Birimi',
+          currentBalanceLabel: 'Mevcut Bakiye',
+          deleteAccountBtn: 'Hesabı Sil',
+          newCategoryTitle: 'Yeni Kategori',
+          categoryNameLabel: 'Kategori Adı',
+          categoryNamePlaceholder: 'Örn: Evcil Hayvan',
+          subsCommaLabel: 'Alt Kategoriler (Virgülle ayırın)',
+          subsCommaPlaceholder: 'Örn: Mama, Veteriner',
+          pickIconLabel: 'İkon Seç',
+          createCategoryBtn: 'Kategoriyi Oluştur',
+          newRecurringTitle: 'Yeni Düzenli Ödeme',
+          titleLabel: 'Başlık',
+          recurringTitlePlaceholder: 'Örn: Dijital Üyelik',
+          currencyPeriodLabel: 'Para Birimi & Periyot',
+          monthly: 'Aylık',
+          weekly: 'Haftalık',
+          yearly: 'Yıllık',
+          catAndAccLabel: 'Kategori & Hesap',
+          updateRateTitle: 'Euro / TL Kuru Güncelle',
+          rateInputLabel: '1 Euro (€) kaç Türk Lirası (₺)?',
+          updateRateBtn: 'Kuru Güncelle',
+          confirmResetDemo: 'Tüm verilerin silinip örnek veriler yüklenecek. Emin misin?',
+          confirmDeleteTx: 'Bu işlem silinsin mi?',
+          confirmDeleteDebt: 'Bu borç/alacak kaydı silinsin mi?',
+          confirmCompleteDebt: 'Kalan tutar ödenmiş sayılarak kayıt kapatılsın mı? Hesap bakiyen ve istatistiklerin değişmez.',
+          wnTitle: 'Neler yeni?',
+          wn1: 'Aylık harcama limiti: Ayarlar\'dan ya da ana ekrandaki "Bu Ay Kategoriler" başlığına dokunarak belirle.',
+          wn2: 'Borç ve alacaklar istatistiklerde: Ödediğin borç gider, tahsil ettiğin alacak gelir olarak görünür. Ayarlar\'dan kapatılabilir.',
+          wn3: 'Hesaplar arası transfer: Sağ alttaki + menüsünden yap. TL ve Euro arası kurla otomatik çevrilir.',
+          wn4: 'English: Dili Ayarlar\'dan tek dokunuşla değiştirebilirsin.',
+          wn5: 'Borç düzenleme: Borç kartını sola kaydırınca Öde, Düzenle ve Sil çıkar.',
+          wn6: 'Canlı Euro/TL kuru: Uygulama açılınca kendiliğinden güncellenir. Kur penceresinden elle de çekebilirsin.',
+          wnBtn: 'Anladım',
+          autoRateTitle: 'Kuru Otomatik Güncelle',
+          autoRateSub: 'Uygulama açılınca, kur 6 saatten eskiyse kendiliğinden yenilenir.',
+          rateManualHint: 'Elle girdiğin kur, bir sonraki otomatik yenilemede değişebilir.',
+          rateImplausible: 'Gelen kur şu anki kurdan çok farklı çıktı, güvenlik için kabul edilmedi. Elle girebilirsin.',
+          debtStatsTitle: 'Borç/Alacak İstatistiklere Dahil',
+          debtStatsSub: 'Kapalıyken istatistiklerde görünmez. Aylık limite hiçbir zaman dahil edilmez.',
+          paidEditHint: 'Bu değişiklik hesap bakiyeni etkilemez; ödeme geçmişine düzeltme satırı eklenir.',
+          adjustNote: 'Manuel düzeltme',
+          confirmDeleteAcc: 'Bu hesap silinsin mi?',
+          confirmExecRec: 'Bu ödeme hesaptan düşülsün mü?',
+          confirmRestoreV4: 'Şu anki veriler eski sürümdeki verilerle değiştirilecek. Emin misin?'
+        },
+        en: {
+          totalAssets: 'Total Assets',
+          debtShort: 'Owed',
+          receivableShort: 'Receivable',
+          accounts: 'Accounts',
+          accountCount: 'accounts',
+          thisMonthCategories: 'This Month Categories',
+          monthlyLimitLabel: 'Monthly Spending Limit',
+          limitExceeded: 'Limit exceeded',
+          limitNear: 'Approaching limit',
+          setLimitHint: 'Set limit',
+          recentTransactions: 'Recent Transactions',
+          noTransactions: 'No transactions yet.',
+          income: 'Income',
+          expense: 'Expense',
+          transfer: 'Transfer',
+          debtCategory: 'Debt & Receivable',
+          debtsAndReceivables: 'Debts & Receivables',
+          newBtn: '+ New',
+          myDebts: 'I Owe',
+          myReceivables: 'Owed to Me',
+          netStatus: 'Net Balance',
+          noOwed: 'No debts recorded.',
+          noReceivable: 'No receivables recorded.',
+          payableTag: 'Payable',
+          receivableTag: 'Receivable',
+          duePrefix: 'Due',
+          closed: 'Settled',
+          completedPct: 'completed',
+          paidPrefix: 'Paid',
+          swipeHint: 'Swipe card left for quick actions',
+          payShort: 'Pay',
+          collectShort: 'Collect',
+          doneShort: 'Settle',
+          editShort: 'Edit',
+          deleteShort: 'Delete',
+          stats: 'Statistics',
+          all: 'All',
+          thisMonth: 'This Month',
+          thisYear: 'This Year',
+          selectedPeriodTotal: 'Selected Period Total',
+          txCount: 'items',
+          last6Months: 'Last 6 Months',
+          allTransactions: 'All Transactions',
+          categoryBreakdown: 'Category Breakdown',
+          noRecordsPeriod: 'No records in this period.',
+          recurringPayments: 'Recurring Payments',
+          monthlyFixedLoad: 'Monthly Fixed Load',
+          activeCount: 'active',
+          noRecurring: 'No recurring payments.',
+          processBtn: 'Log',
+          pauseBtn: 'Pause',
+          resumeBtn: 'Enable',
+          settings: 'Settings',
+          appearanceAndRate: 'Appearance, Language & Rate',
+          languageTitle: 'Language',
+          languageSub: 'Switch between Türkçe and English',
+          defaultCurrencyTitle: 'Default Display Currency',
+          defaultCurrencySub: 'Primary currency shown on home',
+          eurRateTitle: 'EUR / TRY Exchange Rate',
+          eurRateSub: 'Rate used for conversions & transfers',
+          fetchLiveRate: 'Fetch Live Rate',
+          fetchingRate: 'Fetching...',
+          liveRateUpdated: 'Live rate updated',
+          liveRateFailed: 'Could not fetch live rate, enter manually.',
+          themeTitle: 'Theme',
+          themeSub: 'AMOLED Dark or Light theme',
+          dark: 'Dark',
+          light: 'Light',
+          limitsCatsDebts: 'Limits, Categories & Accounts',
+          spendingLimitTitle: 'Monthly Spending Limit',
+          spendingLimitSub: 'Set a maximum monthly expense target',
+          limitOff: 'Off',
+          addTransferTitle: 'Transfer Between Accounts',
+          addTransferSub: 'Convert & move funds between TRY and EUR',
+          addDebtTitle: 'Add Debt / Receivable',
+          addDebtSub: 'Track money owed or lent',
+          addCategoryTitle: 'Add New Category',
+          addCategorySub: 'Customize with icon and subcategories',
+          addAccountTitle: 'Add New Account',
+          addAccountSub: 'TRY or EUR bank / cash account',
+          addBtn: '+ Add',
+          dataManagement: 'Data Management',
+          exportJsonTitle: 'Export Data (JSON)',
+          exportJsonSub: 'Download backup file',
+          downloadBtn: 'Export',
+          importJsonTitle: 'Restore from Backup',
+          importJsonSub: 'Import from JSON file',
+          uploadBtn: 'Import',
+          restoreV4Title: 'Restore Legacy Data',
+          restoreV4Sub: 'Recover records from earlier version',
+          restoreBtn: 'Restore',
+          resetDemoTitle: 'Reset Sample Data',
+          resetDemoSub: 'Restore initial demo records',
+          resetBtn: 'Reset',
+          aboutSub: 'Local storage · Serverless private budget',
+          quickAddTitle: 'Quick Add',
+          quickTxTitle: 'Expense or Income',
+          quickTxSub: 'Log spending or income to an account',
+          quickTransferTitle: 'Account Transfer',
+          quickTransferSub: 'Move money between TRY / EUR accounts',
+          quickDebtTitle: 'Add Debt or Receivable',
+          quickDebtSub: 'Create a payable or receivable entry',
+          quickAccTitle: 'New Account',
+          quickAccSub: 'Create a TRY or EUR wallet/account',
+          quickCatTitle: 'New Category',
+          quickCatSub: 'Define a custom expense category',
+          addTxTitle: 'Add Transaction',
+          amountLabel: 'Amount',
+          accountLabel: 'Account',
+          categoryLabel: 'Category',
+          subCategoryOpt: 'Subcategory (Optional)',
+          noteLabel: 'Description',
+          notePlaceholder: 'e.g. Weekly groceries',
+          dateLabel: 'Date',
+          saveBtn: 'Save',
+          txDetailTitle: 'Transaction Details',
+          deleteTxBtn: 'Delete Transaction & Revert Balance',
+          subCategoriesLabel: 'Subcategories',
+          newSubPlaceholder: 'New subcategory...',
+          addPlainBtn: 'Add',
+          recentExpensesCount: 'Recent Expenses',
+          noCategoryExpense: 'No expenses in this category yet.',
+          newDebtTitle: 'New Debt / Receivable',
+          editDebtTitle: 'Edit Debt / Receivable',
+          owedTabLabel: 'I Owe (Payable)',
+          receivableTabLabel: 'Owed to Me (Receivable)',
+          personOwedLabel: 'Person / Institution',
+          personReceivableLabel: 'Who Owes You',
+          personPlaceholder: 'e.g. Credit Card, Alex...',
+          totalAmountCurrLabel: 'Total Amount & Currency',
+          paidAmountLabel: 'Already Paid / Collected',
+          debtNoteLabel: 'Note / Installment Info (Optional)',
+          debtNotePlaceholder: 'e.g. 3 installments, shared dinner...',
+          dueDateLabel: 'Due Date (Optional)',
+          initialAccountSyncTitle: 'Reflect on Account Balance',
+          initialOwedSyncSub: 'Borrowed money: Add as income to selected account',
+          initialReceivableSyncSub: 'Lent money: Deduct as expense from selected account',
+          onLabel: 'On',
+          offLabel: 'Off',
+          owedBadge: 'I Owe',
+          receivableBadge: 'Owed to Me',
+          remainingAmountLabel: 'Remaining Amount',
+          totalPrefix: 'Total',
+          enterPayAmount: 'Enter Payment Amount',
+          enterCollectAmount: 'Enter Collection Amount',
+          fullAmountBtn: 'Full',
+          syncPayAccountTitle: 'Reflect on Account & Stats',
+          syncPayOwedSub: 'Deduct from selected account (counts in stats)',
+          syncPayRecSub: 'Add to selected account (counts in stats)',
+          relatedAccountLabel: 'Account',
+          savePaymentBtn: 'Record Payment',
+          saveCollectionBtn: 'Record Collection',
+          markCompletedBtn: 'Mark as Completed',
+          paymentHistory: 'Payment History',
+          partialPayNote: 'Partial payment',
+          closingPayNote: 'Final settlement',
+          deleteRecordBtn: 'Delete Record',
+          transferModalTitle: 'Transfer Between Accounts',
+          fromAccountLabel: 'From Account',
+          toAccountLabel: 'To Account',
+          transferAmountLabel: 'Amount to Send',
+          exchangeRateUsed: 'Exchange Rate Used',
+          targetReceivesLabel: 'Amount Credited to Target',
+          transferNotePlaceholder: 'e.g. EUR savings transfer',
+          executeTransferBtn: 'Complete Transfer',
+          limitModalTitle: 'Monthly Spending Limit',
+          limitAmountLabel: 'Monthly Limit Amount (0 = Off)',
+          limitCurrLabel: 'Limit Currency',
+          saveLimitBtn: 'Save Limit',
+          removeLimitBtn: 'Remove Limit',
+          editAccountTitle: 'Edit Account',
+          newAccountTitle: 'New Account',
+          accountNameLabel: 'Account Name (Avoid real credentials)',
+          accountNamePlaceholder: 'e.g. Savings Card',
+          currencyLabel: 'Currency',
+          currentBalanceLabel: 'Current Balance',
+          deleteAccountBtn: 'Delete Account',
+          newCategoryTitle: 'New Category',
+          categoryNameLabel: 'Category Name',
+          categoryNamePlaceholder: 'e.g. Pets',
+          subsCommaLabel: 'Subcategories (Comma separated)',
+          subsCommaPlaceholder: 'e.g. Food, Vet',
+          pickIconLabel: 'Select Icon',
+          createCategoryBtn: 'Create Category',
+          newRecurringTitle: 'New Recurring Payment',
+          titleLabel: 'Title',
+          recurringTitlePlaceholder: 'e.g. Cloud Subscription',
+          currencyPeriodLabel: 'Currency & Cycle',
+          monthly: 'Monthly',
+          weekly: 'Weekly',
+          yearly: 'Yearly',
+          catAndAccLabel: 'Category & Account',
+          updateRateTitle: 'Update EUR / TRY Rate',
+          rateInputLabel: '1 Euro (€) equals how many TRY (₺)?',
+          updateRateBtn: 'Update Rate',
+          confirmResetDemo: 'All current data will be replaced with sample data. Are you sure?',
+          confirmDeleteTx: 'Delete this transaction?',
+          confirmDeleteDebt: 'Delete this debt/receivable record?',
+          confirmCompleteDebt: 'Mark the remaining amount as settled? Your account balances and statistics will not change.',
+          wnTitle: 'What\'s new?',
+          wn1: 'Monthly spending limit: set it in Settings or by tapping the "This Month" header on the home screen.',
+          wn2: 'Debts in statistics: debts you pay show as expenses, receivables you collect show as income. Can be turned off in Settings.',
+          wn3: 'Transfers between accounts: use the + menu at the bottom right. TRY and EUR are converted automatically.',
+          wn4: 'Türkçe: You can switch the language in Settings with one tap.',
+          wn5: 'Editing debts: swipe a debt card left for Pay, Edit and Delete.',
+          wn6: 'Live EUR/TRY rate: updates itself when you open the app. You can also fetch it manually in the rate window.',
+          wnBtn: 'Got it',
+          autoRateTitle: 'Auto-update Rate',
+          autoRateSub: 'Refreshes on app open when the rate is older than 6 hours.',
+          rateManualHint: 'A rate you enter manually may change at the next automatic refresh.',
+          rateImplausible: 'The fetched rate differs too much from the current one and was rejected for safety. You can enter it manually.',
+          debtStatsTitle: 'Include Debts in Statistics',
+          debtStatsSub: 'When off, they are hidden from statistics. Never counted toward the monthly limit.',
+          paidEditHint: 'This does not change your account balance; an adjustment line is added to the payment history.',
+          adjustNote: 'Manual adjustment',
+          confirmDeleteAcc: 'Delete this account?',
+          confirmExecRec: 'Deduct this recurring payment from account?',
+          confirmRestoreV4: 'Current data will be replaced with legacy data. Are you sure?'
+        }
+      };
+
+      function t(key) {
+        const lang = (state && state.lang === 'en') ? 'en' : 'tr';
+        return (I18N[lang] && I18N[lang][key]) || I18N.tr[key] || key;
+      }
 
       const ICONS = {
         cart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>',
@@ -846,7 +1380,8 @@
         wallet: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z"/></svg>',
         bank: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 22 7 12 2"/><line x1="6" y1="10" x2="6" y2="18"/><line x1="10" y1="10" x2="10" y2="18"/><line x1="14" y1="10" x2="14" y2="18"/><line x1="18" y1="10" x2="18" y2="18"/><line x1="2" y1="21" x2="22" y2="21"/></svg>',
         income: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>',
-        debt: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>'
+        debt: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>',
+        transfer: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>'
       };
 
       const FALLBACK_SVG = '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="50" fill="#fff"/><path d="M26 46c-2-14 8-26 24-26s26 11 25 25c2 3 1 9-2 11-1-6-4-11-9-13-7 3-17 3-25 0-4 2-7 7-8 13-4-2-6-6-5-10z" fill="#000"/><path d="M33 48c0 14 7 25 17 25s17-11 17-25" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round"/><circle cx="43" cy="48" r="2.2" fill="#000"/><circle cx="57" cy="48" r="2.2" fill="#000"/><path d="M50 47v8l-3 1" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 62c3-2.5 15-2.5 18 0-3 2-15 2-18 0z" fill="#000"/></svg>';
@@ -861,15 +1396,17 @@
         return Number((from === 'EUR' ? amount * rate : amount / rate).toFixed(2));
       }
 
-      // İlk sürümün (quiet_finance_v4) verisini yeni yapıya çevirir
       function fromV4(old) {
         const icons = { food: 'utensils', bolt: 'zap', vault: 'bank', tag: 'bag', briefcase: 'wallet', trending: 'income' };
         const icon = i => ICONS[i] ? i : (icons[i] || 'bag');
         const incomeIds = (old.categories || []).filter(c => c.type === 'income').map(c => c.id);
         const periods = { weekly: 'Haftalık', yearly: 'Yıllık' };
         return {
+          lang: 'tr',
           eurRate: Number(old.eurRate) || 38.5,
           displayCurrency: 'TRY',
+          monthlyLimit: 0,
+          monthlyLimitCurrency: 'TRY',
           theme: old.theme || 'dark',
           accounts: (old.accounts || []).map(a => ({ ...a, icon: icon(a.icon) })),
           categories: (old.categories || []).filter(c => c.type !== 'income').map(c => ({ id: c.id, name: c.name, icon: icon(c.icon), subs: c.subcategories || [] })),
@@ -975,8 +1512,11 @@
         };
 
         return {
+          lang: 'tr',
           eurRate: 38.50,
           displayCurrency: 'TRY',
+          monthlyLimit: 35000,
+          monthlyLimitCurrency: 'TRY',
           theme: 'dark',
           accounts: [
             { id: 'acc_1', name: 'Maaş Bankası', currency: 'TRY', balance: 48250, icon: 'bank' },
@@ -1047,6 +1587,8 @@
         } catch (e) {}
       }
 
+      let wasFreshInstall = true;
+
       function loadState() {
         let raw = safeReadStorage(STORAGE_KEY);
         if (!raw) {
@@ -1062,16 +1604,20 @@
               if (!Array.isArray(parsed.debts)) parsed.debts = [];
               if (!Array.isArray(parsed.transactions)) parsed.transactions = [];
               if (!Array.isArray(parsed.recurring)) parsed.recurring = [];
+              if (!parsed.lang) parsed.lang = 'tr';
+              if (parsed.monthlyLimit === undefined) parsed.monthlyLimit = 0;
+              if (!parsed.monthlyLimitCurrency) parsed.monthlyLimitCurrency = 'TRY';
               (parsed.transactions || []).forEach(t => {
-                if (/^(Borç Ödemesi|Alacak Tahsilatı): /.test(t.note || '')) t.categoryId = 'debt';
+                if (/^(Borç Ödemesi|Alacak Tahsilatı|Debt Payment|Receivable Collected): /.test(t.note || '')) t.categoryId = 'debt';
               });
+              wasFreshInstall = false;
               return parsed;
             }
           } catch (e) {}
         }
-        if (memoryFallback) return memoryFallback;
+        if (memoryFallback) { wasFreshInstall = false; return memoryFallback; }
         const old = readV4();
-        if (old) return old;
+        if (old) { wasFreshInstall = false; return old; }
         return getSeedData();
       }
 
@@ -1095,13 +1641,17 @@
       let draftTxSub = '';
       let draftTxAcc = '';
       let draftDebtType = 'owed';
+      let syncAccountOnDebtCreate = false;
       let syncAccountOnDebtPay = true;
       let draftAccCurrency = 'TRY';
       let draftCatIcon = 'bag';
+      let draftLimitCurrency = 'TRY';
+      let isFetchingLiveRate = false;
 
       function applyTheme() {
         if (state.theme === 'light') document.body.classList.add('light');
         else document.body.classList.remove('light');
+        document.documentElement.lang = state.lang === 'en' ? 'en' : 'tr';
       }
       applyTheme();
 
@@ -1119,11 +1669,20 @@
         const val = Number(amount) || 0;
         const sign = val < 0 ? '-' : '';
         const absVal = Math.abs(val);
-        const formatted = absVal.toLocaleString('tr-TR', {
+        const locale = state.lang === 'en' ? 'en-US' : 'tr-TR';
+        const formatted = absVal.toLocaleString(locale, {
           minimumFractionDigits: curr === 'EUR' ? 2 : 0,
           maximumFractionDigits: curr === 'EUR' ? 2 : 0
         });
         return curr === 'EUR' ? sign + sym + formatted : sign + formatted + ' ' + sym;
+      }
+
+      function formatPeriod(p) {
+        if (state.lang !== 'en') return p;
+        if (p === 'Aylık') return t('monthly');
+        if (p === 'Haftalık') return t('weekly');
+        if (p === 'Yıllık') return t('yearly');
+        return p;
       }
 
       function isCurrentMonth(dateStr) {
@@ -1171,6 +1730,7 @@
       }
 
       function render() {
+        applyTheme();
         const app = document.getElementById('app');
         if (currentTab === 'home') renderHome(app);
         else if (currentTab === 'debts') renderDebts(app);
@@ -1188,6 +1748,14 @@
         const monthExpenses = state.transactions.filter(t => t.type === 'expense' && t.categoryId !== 'debt' && isCurrentMonth(t.date));
         const totalMonthExpense = monthExpenses.reduce((sum, t) => sum + toDisplayCurrency(t.amount, t.currency), 0);
 
+        // Monthly limit calculation
+        const limitVal = Number(state.monthlyLimit) || 0;
+        const limitCurr = state.monthlyLimitCurrency || 'TRY';
+        const limitInDisplay = limitVal > 0 ? toDisplayCurrency(limitVal, limitCurr) : 0;
+        const limitPct = limitInDisplay > 0 ? Math.min(100, Math.round((totalMonthExpense / limitInDisplay) * 100)) : 0;
+        const rawLimitPct = limitInDisplay > 0 ? Math.round((totalMonthExpense / limitInDisplay) * 100) : 0;
+        const limitStatusClass = rawLimitPct >= 100 ? 'danger' : (rawLimitPct >= 80 ? 'warning' : '');
+
         const catTotals = {};
         state.categories.forEach(c => { catTotals[c.id] = 0; });
         monthExpenses.forEach(t => {
@@ -1203,12 +1771,13 @@
             '<div class="brand-wrap">' + renderLogoHTML(36) + '</div>' +
             '<button class="rate-pill tabular" data-action="open-rate">' +
               '1 € = <span>' + Number(state.eurRate).toFixed(2) + ' ₺</span>' +
+              (rateStatusText() ? '<small style="font-size:10px;opacity:.7;margin-left:4px;">' + escapeHtml(rateStatusText()) + '</small>' : '') +
             '</button>' +
           '</div>' +
 
           '<div class="hero-balance" data-action="toggle-currency" style="' + (hasActiveDebts ? '' : 'margin-bottom:24px;') + '">' +
             '<div class="hero-label">' +
-              'Toplam Varlık ' +
+              t('totalAssets') + ' ' +
               '<span class="currency-badge">' + (state.displayCurrency === 'TRY' ? '₺ TRY' : '€ EUR') + '</span>' +
             '</div>' +
             '<div class="hero-amount tabular">' + formatMoney(totalAssets) + '</div>' +
@@ -1216,14 +1785,14 @@
 
           (hasActiveDebts ?
             '<div class="debt-hero-pill tabular" data-action="go-debts">' +
-              (totalOwed > 0 ? '<span>Borç: <strong class="text-danger">' + formatMoney(totalOwed) + '</strong></span>' : '') +
+              (totalOwed > 0 ? '<span>' + t('debtShort') + ': <strong class="text-danger">' + formatMoney(totalOwed) + '</strong></span>' : '') +
               (totalOwed > 0 && totalReceivable > 0 ? '<span>·</span>' : '') +
-              (totalReceivable > 0 ? '<span>Alacak: <strong class="text-success">' + formatMoney(totalReceivable) + '</strong></span>' : '') +
+              (totalReceivable > 0 ? '<span>' + t('receivableShort') + ': <strong class="text-success">' + formatMoney(totalReceivable) + '</strong></span>' : '') +
             '</div>' : '') +
 
           '<div class="section-header" style="margin-top:0;">' +
-            '<span class="section-title">Hesaplar</span>' +
-            '<span class="section-title">' + state.accounts.length + ' hesap</span>' +
+            '<span class="section-title">' + t('accounts') + '</span>' +
+            '<span class="section-title">' + state.accounts.length + ' ' + t('accountCount') + '</span>' +
           '</div>' +
 
           '<div class="accounts-row">' +
@@ -1239,10 +1808,24 @@
             ).join('') +
           '</div>' +
 
-          '<div class="section-header">' +
-            '<span class="section-title">Bu Ay Kategoriler</span>' +
-            '<span class="section-total tabular">' + formatMoney(totalMonthExpense) + '</span>' +
+          '<div class="section-header" data-action="open-limit" style="cursor:pointer;">' +
+            '<span class="section-title">' + t('thisMonthCategories') + '</span>' +
+            '<span class="section-total tabular">' +
+              formatMoney(totalMonthExpense) +
+              (limitInDisplay > 0 ? ' <span style="color:var(--text-muted);font-weight:400;">/ ' + formatMoney(limitInDisplay) + '</span>' : '') +
+            '</span>' +
           '</div>' +
+
+          (limitInDisplay > 0 ?
+            '<div class="limit-card" data-action="open-limit">' +
+              '<div class="limit-top tabular">' +
+                '<span class="' + (limitStatusClass ? 'text-' + limitStatusClass : '') + '" style="font-weight:600;">' +
+                  (rawLimitPct >= 100 ? t('limitExceeded') : (rawLimitPct >= 80 ? t('limitNear') : t('monthlyLimitLabel'))) +
+                '</span>' +
+                '<span style="color:var(--text-muted);">%' + rawLimitPct + '</span>' +
+              '</div>' +
+              '<div class="progress-track"><div class="progress-fill ' + limitStatusClass + '" style="width:' + limitPct + '%"></div></div>' +
+            '</div>' : '') +
 
           '<div class="categories-grid">' +
             state.categories.map(cat => {
@@ -1256,26 +1839,37 @@
           '</div>' +
 
           '<div class="section-header">' +
-            '<span class="section-title">Son İşlemler</span>' +
+            '<span class="section-title">' + t('recentTransactions') + '</span>' +
           '</div>' +
 
           '<div class="tx-list">' +
-            (recentTx.length === 0 ? '<div class="empty-state">Henüz işlem bulunmuyor.</div>' : recentTx.map(tx => {
+            (recentTx.length === 0 ? '<div class="empty-state">' + t('noTransactions') + '</div>' : recentTx.map(tx => {
               const cat = state.categories.find(c => c.id === tx.categoryId);
               const acc = state.accounts.find(a => a.id === tx.accountId);
-              const iconHtml = tx.type === 'income' ? ICONS.income : (cat ? ICONS[cat.icon] : ICONS.bag);
-              const title = tx.note || (tx.type === 'income' ? 'Gelir' : (cat ? cat.name : 'Gider'));
-              const catLabel = tx.categoryId === 'debt' ? 'Borç/Alacak' : cat ? cat.name : (tx.type === 'income' ? 'Gelir' : 'Borç/Alacak');
+              const targetAcc = tx.toAccountId ? state.accounts.find(a => a.id === tx.toAccountId) : null;
+              const isTransfer = tx.type === 'transfer';
+              const iconHtml = isTransfer ? ICONS.transfer : (tx.type === 'income' ? ICONS.income : (cat ? ICONS[cat.icon] : (tx.categoryId === 'debt' ? ICONS.debt : ICONS.bag)));
+              const title = tx.note || (isTransfer ? t('transfer') : (tx.type === 'income' ? t('income') : (cat ? cat.name : t('expense'))));
+              const catLabel = isTransfer
+                ? ((acc ? acc.name : '') + ' → ' + (targetAcc ? targetAcc.name : ''))
+                : (tx.categoryId === 'debt' ? t('debtCategory') : (cat ? cat.name : (tx.type === 'income' ? t('income') : t('debtCategory'))));
+              const subText = isTransfer
+                ? escapeHtml(catLabel)
+                : (escapeHtml(catLabel) + (tx.sub ? ' · ' + escapeHtml(tx.sub) : '') + (acc ? ' · ' + escapeHtml(acc.name) : ''));
+              const amountText = isTransfer
+                ? (formatMoney(tx.amount, tx.currency) + (tx.toAmount && tx.toCurrency && tx.currency !== tx.toCurrency ? ' → ' + formatMoney(tx.toAmount, tx.toCurrency) : ''))
+                : ((tx.type === 'income' ? '+' : '-') + formatMoney(tx.amount, tx.currency));
+
               return '<div class="tx-item" data-action="open-tx" data-id="' + escapeHtml(tx.id) + '">' +
                 '<div class="tx-left">' +
                   '<div class="tx-icon-box">' + iconHtml + '</div>' +
                   '<div class="tx-info">' +
                     '<div class="tx-title">' + escapeHtml(title) + '</div>' +
-                    '<div class="tx-sub">' + escapeHtml(catLabel) + (tx.sub ? ' · ' + escapeHtml(tx.sub) : '') + (acc ? ' · ' + escapeHtml(acc.name) : '') + '</div>' +
+                    '<div class="tx-sub">' + subText + '</div>' +
                   '</div>' +
                 '</div>' +
-                '<div class="tx-amount tabular ' + (tx.type === 'income' ? 'income' : '') + '">' +
-                  (tx.type === 'income' ? '+' : '-') + formatMoney(tx.amount, tx.currency) +
+                '<div class="tx-amount tabular ' + (isTransfer ? 'transfer' : (tx.type === 'income' ? 'income' : '')) + '">' +
+                  amountText +
                 '</div>' +
               '</div>';
             }).join('')) +
@@ -1294,67 +1888,84 @@
 
         app.innerHTML =
           '<div class="top-bar">' +
-            '<h2 style="font-size:20px;font-weight:700;">Borç & Alacak</h2>' +
+            '<h2 style="font-size:20px;font-weight:700;">' + t('debtsAndReceivables') + '</h2>' +
             '<div style="display:flex;gap:6px;">' +
               '<button class="rate-pill" data-action="toggle-currency">' + state.displayCurrency + '</button>' +
-              '<button class="btn-mini primary" data-action="new-debt" data-type="' + debtTabMode + '">+ Yeni</button>' +
+              '<button class="btn-mini primary" data-action="new-debt" data-type="' + debtTabMode + '">' + t('newBtn') + '</button>' +
             '</div>' +
           '</div>' +
 
           '<div class="debt-metrics-grid">' +
             '<div class="debt-metric-box">' +
-              '<div class="debt-metric-label">Borçlarım</div>' +
+              '<div class="debt-metric-label">' + t('myDebts') + '</div>' +
               '<div class="debt-metric-val tabular text-danger">' + formatMoney(totalOwed) + '</div>' +
             '</div>' +
             '<div class="debt-metric-box">' +
-              '<div class="debt-metric-label">Alacaklarım</div>' +
+              '<div class="debt-metric-label">' + t('myReceivables') + '</div>' +
               '<div class="debt-metric-val tabular text-success">' + formatMoney(totalReceivable) + '</div>' +
             '</div>' +
             '<div class="debt-metric-box">' +
-              '<div class="debt-metric-label">Net Durum</div>' +
+              '<div class="debt-metric-label">' + t('netStatus') + '</div>' +
               '<div class="debt-metric-val tabular">' + (netDebt >= 0 ? '+' : '') + formatMoney(netDebt) + '</div>' +
             '</div>' +
           '</div>' +
 
           '<div class="pill-tabs">' +
-            '<button class="pill-tab ' + (debtTabMode === 'owed' ? 'active' : '') + '" data-action="set-debt-tab" data-mode="owed">Borçlarım</button>' +
-            '<button class="pill-tab ' + (debtTabMode === 'receivable' ? 'active' : '') + '" data-action="set-debt-tab" data-mode="receivable">Alacaklarım</button>' +
+            '<button class="pill-tab ' + (debtTabMode === 'owed' ? 'active' : '') + '" data-action="set-debt-tab" data-mode="owed">' + t('myDebts') + '</button>' +
+            '<button class="pill-tab ' + (debtTabMode === 'receivable' ? 'active' : '') + '" data-action="set-debt-tab" data-mode="receivable">' + t('myReceivables') + '</button>' +
           '</div>' +
 
-          (list.length === 0 ? '<div class="empty-state">Kayıtlı ' + (debtTabMode === 'owed' ? 'borcunuz' : 'alacağınız') + ' bulunmuyor.</div>' : list.map(d => {
+          (list.length > 0 ? '<div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;text-align:right;">' + t('swipeHint') + '</div>' : '') +
+
+          (list.length === 0 ? '<div class="empty-state">' + (debtTabMode === 'owed' ? t('noOwed') : t('noReceivable')) + '</div>' : list.map(d => {
             const total = Number(d.totalAmount) || 0;
             const rem = Math.max(0, Number(d.remainingAmount) || 0);
             const paid = Math.max(0, total - rem);
             const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 100;
             const isClosed = rem <= 0;
 
-            return '<div class="debt-card ' + (isClosed ? 'closed' : '') + '" data-action="open-debt" data-id="' + escapeHtml(d.id) + '">' +
-              '<div class="debt-card-top">' +
-                '<div style="min-width:0;">' +
-                  '<div style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(d.person) + '</div>' +
-                  '<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">' +
-                    escapeHtml(d.note || (d.type === 'owed' ? 'Verecek' : 'Alacak')) + (d.dueDate ? ' · Vade: ' + escapeHtml(d.dueDate) : '') +
-                  '</div>' +
-                '</div>' +
-                '<div style="text-align:right;flex-shrink:0;">' +
-                  '<div style="font-size:15px;font-weight:700;" class="tabular ' + (isClosed ? '' : (d.type === 'owed' ? 'text-danger' : 'text-success')) + '">' +
-                    (isClosed ? 'Kapandı' : formatMoney(rem, d.currency)) +
-                  '</div>' +
-                  '<div style="font-size:11px;color:var(--text-muted);" class="tabular">/ ' + formatMoney(total, d.currency) + '</div>' +
-                '</div>' +
+            return '<div class="debt-swipe-wrap" data-debt-id="' + escapeHtml(d.id) + '">' +
+              '<div class="debt-swipe-actions">' +
+                (!isClosed ? '<button type="button" class="swipe-act-btn pay" data-action="open-debt" data-id="' + escapeHtml(d.id) + '">' + (d.type === 'owed' ? t('payShort') : t('collectShort')) + '</button>' : '') +
+                '<button type="button" class="swipe-act-btn edit" data-action="edit-debt" data-id="' + escapeHtml(d.id) + '">' + t('editShort') + '</button>' +
+                '<button type="button" class="swipe-act-btn del" data-action="delete-debt" data-id="' + escapeHtml(d.id) + '">' + t('deleteShort') + '</button>' +
               '</div>' +
-              '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
-              '<div class="debt-card-meta tabular">' +
-                '<span>%' + pct + ' tamamlandı</span>' +
-                '<span>Ödenen: ' + formatMoney(paid, d.currency) + '</span>' +
+              '<div class="debt-card ' + (isClosed ? 'closed' : '') + '" data-action="open-debt" data-id="' + escapeHtml(d.id) + '">' +
+                '<div class="debt-card-top">' +
+                  '<div style="min-width:0;">' +
+                    '<div style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(d.person) + '</div>' +
+                    '<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">' +
+                      escapeHtml(d.note || (d.type === 'owed' ? t('payableTag') : t('receivableTag'))) + (d.dueDate ? ' · ' + t('duePrefix') + ': ' + escapeHtml(d.dueDate) : '') +
+                    '</div>' +
+                  '</div>' +
+                  '<div style="text-align:right;flex-shrink:0;">' +
+                    '<div style="font-size:15px;font-weight:700;" class="tabular ' + (isClosed ? '' : (d.type === 'owed' ? 'text-danger' : 'text-success')) + '">' +
+                      (isClosed ? t('closed') : formatMoney(rem, d.currency)) +
+                    '</div>' +
+                    '<div style="font-size:11px;color:var(--text-muted);" class="tabular">/ ' + formatMoney(total, d.currency) + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+                '<div class="debt-card-meta tabular">' +
+                  '<span>%' + pct + ' ' + t('completedPct') + '</span>' +
+                  '<span>' + t('paidPrefix') + ': ' + formatMoney(paid, d.currency) + '</span>' +
+                '</div>' +
               '</div>' +
             '</div>';
           }).join(''));
       }
 
       function renderStats(app) {
+        // Transfers excluded from income/expense stats; debt payments & collections ARE included
+        const showDebt = state.includeDebtInStats !== false;
         const filtered = state.transactions.filter(t => {
-          if (statsMode !== 'all' && t.categoryId === 'debt') return false;
+          if (t.categoryId === 'debt' && !showDebt) return false;
+          if (t.type === 'transfer') {
+            if (statsMode !== 'all') return false;
+            if (statsPeriod === 'month') return isCurrentMonth(t.date);
+            if (statsPeriod === 'year') return isCurrentYear(t.date);
+            return true;
+          }
           if (statsMode === 'expense' && t.type !== 'expense') return false;
           if (statsMode === 'income' && t.type !== 'income') return false;
           if (statsPeriod === 'month') return isCurrentMonth(t.date);
@@ -1362,18 +1973,23 @@
           return true;
         });
 
-        const total = filtered.filter(t => t.categoryId !== 'debt').reduce((s, t) => s + toDisplayCurrency(t.amount, t.currency), 0);
+        const total = filtered
+          .filter(t => t.type !== 'transfer')
+          .reduce((s, t) => s + toDisplayCurrency(t.amount, t.currency), 0);
 
         const now = new Date();
         const months = [];
+        const loc = state.lang === 'en' ? 'en-US' : 'tr-TR';
         for (let i = 5; i >= 0; i--) {
           const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-          const label = d.toLocaleDateString('tr-TR', { month: 'short' });
+          const label = d.toLocaleDateString(loc, { month: 'short' });
           const sum = state.transactions
             .filter(t => {
+              if (t.type === 'transfer') return false;
+              if (t.categoryId === 'debt' && !showDebt) return false;
               const td = new Date(t.date);
               const matchMonth = td.getFullYear() === d.getFullYear() && td.getMonth() === d.getMonth();
-              if (!matchMonth || t.categoryId === 'debt') return false;
+              if (!matchMonth) return false;
               if (statsMode === 'income') return t.type === 'income';
               return t.type === 'expense';
             })
@@ -1384,40 +2000,50 @@
 
         const catBreakdown = state.categories.map(cat => {
           const sum = filtered
-            .filter(t => t.categoryId === cat.id)
+            .filter(t => t.type !== 'transfer' && t.categoryId === cat.id)
             .reduce((s, t) => s + toDisplayCurrency(t.amount, t.currency), 0);
           return { ...cat, sum };
-        }).filter(c => c.sum > 0).sort((a, b) => b.sum - a.sum);
+        });
+
+        // Include Debt & Receivable slice in category breakdown when non-zero
+        const debtSum = filtered
+          .filter(t => t.type !== 'transfer' && t.categoryId === 'debt')
+          .reduce((s, t) => s + toDisplayCurrency(t.amount, t.currency), 0);
+        if (debtSum > 0) {
+          catBreakdown.push({ id: 'debt', name: t('debtCategory'), icon: 'debt', sum: debtSum, isDebtVirtual: true });
+        }
+
+        const sortedBreakdown = catBreakdown.filter(c => c.sum > 0).sort((a, b) => b.sum - a.sum);
 
         app.innerHTML =
           '<div class="top-bar">' +
-            '<h2 style="font-size:20px;font-weight:700;">İstatistikler</h2>' +
+            '<h2 style="font-size:20px;font-weight:700;">' + t('stats') + '</h2>' +
             '<button class="rate-pill" data-action="toggle-currency">' + state.displayCurrency + '</button>' +
           '</div>' +
 
           '<div class="pill-tabs">' +
-            '<button class="pill-tab ' + (statsMode === 'expense' ? 'active' : '') + '" data-action="set-stats-mode" data-mode="expense">Gider</button>' +
-            '<button class="pill-tab ' + (statsMode === 'income' ? 'active' : '') + '" data-action="set-stats-mode" data-mode="income">Gelir</button>' +
-            '<button class="pill-tab ' + (statsMode === 'all' ? 'active' : '') + '" data-action="set-stats-mode" data-mode="all">Tümü</button>' +
+            '<button class="pill-tab ' + (statsMode === 'expense' ? 'active' : '') + '" data-action="set-stats-mode" data-mode="expense">' + t('expense') + '</button>' +
+            '<button class="pill-tab ' + (statsMode === 'income' ? 'active' : '') + '" data-action="set-stats-mode" data-mode="income">' + t('income') + '</button>' +
+            '<button class="pill-tab ' + (statsMode === 'all' ? 'active' : '') + '" data-action="set-stats-mode" data-mode="all">' + t('all') + '</button>' +
           '</div>' +
 
           '<div class="period-row">' +
-            '<button class="period-btn ' + (statsPeriod === 'month' ? 'active' : '') + '" data-action="set-stats-period" data-period="month">Bu Ay</button>' +
-            '<button class="period-btn ' + (statsPeriod === 'year' ? 'active' : '') + '" data-action="set-stats-period" data-period="year">Bu Yıl</button>' +
-            '<button class="period-btn ' + (statsPeriod === 'all' ? 'active' : '') + '" data-action="set-stats-period" data-period="all">Tümü</button>' +
+            '<button class="period-btn ' + (statsPeriod === 'month' ? 'active' : '') + '" data-action="set-stats-period" data-period="month">' + t('thisMonth') + '</button>' +
+            '<button class="period-btn ' + (statsPeriod === 'year' ? 'active' : '') + '" data-action="set-stats-period" data-period="year">' + t('thisYear') + '</button>' +
+            '<button class="period-btn ' + (statsPeriod === 'all' ? 'active' : '') + '" data-action="set-stats-period" data-period="all">' + t('all') + '</button>' +
           '</div>' +
 
           '<div class="stats-summary-card">' +
             '<div>' +
-              '<div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">Seçili Dönem Toplamı</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">' + t('selectedPeriodTotal') + '</div>' +
               '<div style="font-size:28px;font-weight:700;" class="tabular">' + formatMoney(total) + '</div>' +
             '</div>' +
-            '<div style="font-size:12px;color:var(--text-muted);">' + filtered.length + ' işlem</div>' +
+            '<div style="font-size:12px;color:var(--text-muted);">' + filtered.length + ' ' + t('txCount') + '</div>' +
           '</div>' +
 
           '<div class="chart-box">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-              '<span style="font-size:12px;color:var(--text-muted);">Son 6 Ay (' + (months[selectedMonthIdx] ? months[selectedMonthIdx].label : '') + ')</span>' +
+              '<span style="font-size:12px;color:var(--text-muted);">' + t('last6Months') + ' (' + (months[selectedMonthIdx] ? months[selectedMonthIdx].label : '') + ')</span>' +
               '<span style="font-size:13px;font-weight:700;" class="tabular">' + formatMoney(months[selectedMonthIdx] ? months[selectedMonthIdx].sum : 0) + '</span>' +
             '</div>' +
             '<div class="bars-wrap">' +
@@ -1431,29 +2057,32 @@
           '</div>' +
 
           (statsMode === 'all' ?
-            '<div class="section-header"><span class="section-title">Tüm İşlemler</span></div>' +
+            '<div class="section-header"><span class="section-title">' + t('allTransactions') + '</span></div>' +
             '<div class="tx-list">' +
               filtered.sort((a, b) => b.date.localeCompare(a.date)).map(tx => {
                 const cat = state.categories.find(c => c.id === tx.categoryId);
+                const isTr = tx.type === 'transfer';
+                const ic = isTr ? ICONS.transfer : (tx.type === 'income' ? ICONS.income : (cat ? ICONS[cat.icon] : (tx.categoryId === 'debt' ? ICONS.debt : ICONS.bag)));
                 return '<div class="tx-item" data-action="open-tx" data-id="' + escapeHtml(tx.id) + '">' +
                   '<div class="tx-left">' +
-                    '<div class="tx-icon-box">' + (tx.type === 'income' ? ICONS.income : (cat ? ICONS[cat.icon] : ICONS.bag)) + '</div>' +
+                    '<div class="tx-icon-box">' + ic + '</div>' +
                     '<div class="tx-info">' +
-                      '<div class="tx-title">' + escapeHtml(tx.note || (cat ? cat.name : 'İşlem')) + '</div>' +
+                      '<div class="tx-title">' + escapeHtml(tx.note || (isTr ? t('transfer') : (cat ? cat.name : t('expense')))) + '</div>' +
                       '<div class="tx-sub">' + escapeHtml(tx.date) + '</div>' +
                     '</div>' +
                   '</div>' +
-                  '<div class="tx-amount tabular ' + (tx.type === 'income' ? 'income' : '') + '">' +
-                    (tx.type === 'income' ? '+' : '-') + formatMoney(tx.amount, tx.currency) +
+                  '<div class="tx-amount tabular ' + (isTr ? 'transfer' : (tx.type === 'income' ? 'income' : '')) + '">' +
+                    (isTr ? '' : (tx.type === 'income' ? '+' : '-')) + formatMoney(tx.amount, tx.currency) +
                   '</div>' +
                 '</div>';
               }).join('') +
             '</div>'
           :
-            '<div class="section-header"><span class="section-title">Kategori Dağılımı</span></div>' +
-            (catBreakdown.length === 0 ? '<div class="empty-state">Bu dönemde kayıt yok.</div>' : catBreakdown.map(c => {
+            '<div class="section-header"><span class="section-title">' + t('categoryBreakdown') + '</span></div>' +
+            (sortedBreakdown.length === 0 ? '<div class="empty-state">' + t('noRecordsPeriod') + '</div>' : sortedBreakdown.map(c => {
               const pct = total > 0 ? Math.round((c.sum / total) * 100) : 0;
-              return '<div class="progress-item" data-action="open-cat" data-id="' + escapeHtml(c.id) + '">' +
+              const act = c.isDebtVirtual ? 'go-debts' : 'open-cat';
+              return '<div class="progress-item" data-action="' + act + '" data-id="' + escapeHtml(c.id) + '">' +
                 '<div class="progress-top">' +
                   '<span>' + escapeHtml(c.name) + ' <span style="color:var(--text-muted);font-weight:400;">%' + pct + '</span></span>' +
                   '<span class="tabular">' + formatMoney(c.sum) + '</span>' +
@@ -1475,123 +2104,164 @@
 
         app.innerHTML =
           '<div class="top-bar">' +
-            '<h2 style="font-size:20px;font-weight:700;">Düzenli Ödemeler</h2>' +
-            '<button class="btn-mini primary" data-action="new-recurring">+ Yeni</button>' +
+            '<h2 style="font-size:20px;font-weight:700;">' + t('recurringPayments') + '</h2>' +
+            '<button class="btn-mini primary" data-action="new-recurring">' + t('newBtn') + '</button>' +
           '</div>' +
 
           '<div class="stats-summary-card">' +
             '<div>' +
-              '<div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">Aylık Sabit Yük</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">' + t('monthlyFixedLoad') + '</div>' +
               '<div style="font-size:28px;font-weight:700;" class="tabular">' + formatMoney(monthlyLoad) + '</div>' +
             '</div>' +
-            '<div style="font-size:12px;color:var(--text-muted);">' + activeRecs.length + ' aktif</div>' +
+            '<div style="font-size:12px;color:var(--text-muted);">' + activeRecs.length + ' ' + t('activeCount') + '</div>' +
           '</div>' +
 
-          (state.recurring.length === 0 ? '<div class="empty-state">Kayıtlı düzenli ödeme yok.</div>' : state.recurring.map(r => {
+          (state.recurring.length === 0 ? '<div class="empty-state">' + t('noRecurring') + '</div>' : state.recurring.map(r => {
             const cat = state.categories.find(c => c.id === r.categoryId);
             return '<div class="card-block" style="opacity:' + (r.active ? 1 : 0.45) + '">' +
               '<div style="display:flex;align-items:center;gap:12px;min-width:0;">' +
                 '<div class="tx-icon-box">' + (cat ? ICONS[cat.icon] : ICONS.repeat) + '</div>' +
                 '<div style="min-width:0;">' +
                   '<div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(r.title) + '</div>' +
-                  '<div style="font-size:12px;color:var(--text-muted);">' + escapeHtml(r.period) + ' · ' + formatMoney(r.amount, r.currency) + '</div>' +
+                  '<div style="font-size:12px;color:var(--text-muted);">' + escapeHtml(formatPeriod(r.period)) + ' · ' + formatMoney(r.amount, r.currency) + '</div>' +
                 '</div>' +
               '</div>' +
               '<div style="display:flex;gap:6px;flex-shrink:0;">' +
-                '<button class="btn-mini" data-action="exec-rec" data-id="' + escapeHtml(r.id) + '">İşle</button>' +
-                '<button class="btn-mini" data-action="toggle-rec" data-id="' + escapeHtml(r.id) + '">' + (r.active ? 'Durdur' : 'Aç') + '</button>' +
+                '<button class="btn-mini" data-action="exec-rec" data-id="' + escapeHtml(r.id) + '">' + t('processBtn') + '</button>' +
+                '<button class="btn-mini" data-action="toggle-rec" data-id="' + escapeHtml(r.id) + '">' + (r.active ? t('pauseBtn') : t('resumeBtn')) + '</button>' +
               '</div>' +
             '</div>';
           }).join(''));
       }
 
       function renderSettings(app) {
+        const limitVal = Number(state.monthlyLimit) || 0;
         app.innerHTML =
           '<div class="top-bar">' +
-            '<h2 style="font-size:20px;font-weight:700;">Ayarlar</h2>' +
+            '<h2 style="font-size:20px;font-weight:700;">' + t('settings') + '</h2>' +
           '</div>' +
 
-          '<div class="section-header" style="margin-top:0;"><span class="section-title">Görünüm & Kur</span></div>' +
+          '<div class="section-header" style="margin-top:0;"><span class="section-title">' + t('appearanceAndRate') + '</span></div>' +
+          '<div class="card-block" data-action="toggle-lang" style="cursor:pointer;">' +
+            '<div>' +
+              '<div style="font-size:14px;font-weight:600;">' + t('languageTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('languageSub') + '</div>' +
+            '</div>' +
+            '<span class="btn-mini">' + (state.lang === 'en' ? 'English' : 'Türkçe') + '</span>' +
+          '</div>' +
+
           '<div class="card-block" data-action="toggle-currency" style="cursor:pointer;">' +
             '<div>' +
-              '<div style="font-size:14px;font-weight:600;">Varsayılan Görünüm Birimi</div>' +
-              '<div style="font-size:12px;color:var(--text-muted);">Ana ekranda gösterilen para birimi</div>' +
+              '<div style="font-size:14px;font-weight:600;">' + t('defaultCurrencyTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('defaultCurrencySub') + '</div>' +
             '</div>' +
             '<span class="btn-mini">' + (state.displayCurrency === 'TRY' ? '₺ TRY' : '€ EUR') + '</span>' +
           '</div>' +
 
           '<div class="card-block" data-action="open-rate" style="cursor:pointer;">' +
             '<div>' +
-              '<div style="font-size:14px;font-weight:600;">Euro / TL Kuru</div>' +
-              '<div style="font-size:12px;color:var(--text-muted);">Dönüşümlerde kullanılan anlık kur</div>' +
+              '<div style="font-size:14px;font-weight:600;">' + t('eurRateTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('eurRateSub') + (rateStatusText() ? ' · ' + escapeHtml(rateStatusText()) : '') + '</div>' +
             '</div>' +
             '<span class="btn-mini tabular">1 € = ' + Number(state.eurRate).toFixed(2) + ' ₺</span>' +
           '</div>' +
 
-          '<div class="card-block" data-action="toggle-theme" style="cursor:pointer;">' +
+          '<div class="card-block" data-action="toggle-auto-rate" style="cursor:pointer;">' +
             '<div>' +
-              '<div style="font-size:14px;font-weight:600;">Tema</div>' +
-              '<div style="font-size:12px;color:var(--text-muted);">AMOLED Siyah veya Açık tema</div>' +
+              '<div style="font-size:14px;font-weight:600;">' + t('autoRateTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('autoRateSub') + '</div>' +
             '</div>' +
-            '<span class="btn-mini">' + (state.theme === 'dark' ? 'Koyu' : 'Açık') + '</span>' +
+            '<span class="btn-mini">' + (state.autoRate !== false ? t('onLabel') : t('offLabel')) + '</span>' +
           '</div>' +
 
-          '<div class="section-header"><span class="section-title">Kategoriler, Hesaplar & Borçlar</span></div>' +
+          '<div class="card-block" data-action="toggle-debt-stats" style="cursor:pointer;">' +
+            '<div>' +
+              '<div style="font-size:14px;font-weight:600;">' + t('debtStatsTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('debtStatsSub') + '</div>' +
+            '</div>' +
+            '<span class="btn-mini">' + (state.includeDebtInStats !== false ? t('onLabel') : t('offLabel')) + '</span>' +
+          '</div>' +
+
+          '<div class="card-block" data-action="toggle-theme" style="cursor:pointer;">' +
+            '<div>' +
+              '<div style="font-size:14px;font-weight:600;">' + t('themeTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('themeSub') + '</div>' +
+            '</div>' +
+            '<span class="btn-mini">' + (state.theme === 'dark' ? t('dark') : t('light')) + '</span>' +
+          '</div>' +
+
+          '<div class="section-header"><span class="section-title">' + t('limitsCatsDebts') + '</span></div>' +
+          '<div class="card-block" data-action="open-limit" style="cursor:pointer;">' +
+            '<div>' +
+              '<div style="font-size:14px;font-weight:600;">' + t('spendingLimitTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('spendingLimitSub') + '</div>' +
+            '</div>' +
+            '<span class="btn-mini tabular">' + (limitVal > 0 ? formatMoney(limitVal, state.monthlyLimitCurrency || 'TRY') : t('limitOff')) + '</span>' +
+          '</div>' +
+
+          '<div class="card-block" data-action="new-transfer" style="cursor:pointer;">' +
+            '<div>' +
+              '<div style="font-size:14px;font-weight:600;">' + t('addTransferTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('addTransferSub') + '</div>' +
+            '</div>' +
+            '<span class="btn-mini">' + t('transfer') + '</span>' +
+          '</div>' +
+
           '<div class="card-block" data-action="new-debt" data-type="owed" style="cursor:pointer;">' +
             '<div>' +
-              '<div style="font-size:14px;font-weight:600;">Yeni Borç / Alacak Ekle</div>' +
-              '<div style="font-size:12px;color:var(--text-muted);">Kişi veya taksit takibi başlat</div>' +
+              '<div style="font-size:14px;font-weight:600;">' + t('addDebtTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('addDebtSub') + '</div>' +
             '</div>' +
-            '<span class="btn-mini">+ Ekle</span>' +
+            '<span class="btn-mini">' + t('addBtn') + '</span>' +
           '</div>' +
 
           '<div class="card-block" data-action="new-category" style="cursor:pointer;">' +
             '<div>' +
-              '<div style="font-size:14px;font-weight:600;">Yeni Kategori Ekle</div>' +
-              '<div style="font-size:12px;color:var(--text-muted);">İkon ve alt kategorilerle özelleştir</div>' +
+              '<div style="font-size:14px;font-weight:600;">' + t('addCategoryTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('addCategorySub') + '</div>' +
             '</div>' +
-            '<span class="btn-mini">+ Ekle</span>' +
+            '<span class="btn-mini">' + t('addBtn') + '</span>' +
           '</div>' +
 
           '<div class="card-block" data-action="new-account" style="cursor:pointer;">' +
             '<div>' +
-              '<div style="font-size:14px;font-weight:600;">Yeni Hesap Ekle</div>' +
-              '<div style="font-size:12px;color:var(--text-muted);">₺ veya € banka / nakit hesabı</div>' +
+              '<div style="font-size:14px;font-weight:600;">' + t('addAccountTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('addAccountSub') + '</div>' +
             '</div>' +
-            '<span class="btn-mini">+ Ekle</span>' +
+            '<span class="btn-mini">' + t('addBtn') + '</span>' +
           '</div>' +
 
-          '<div class="section-header"><span class="section-title">Veri Yönetimi</span></div>' +
+          '<div class="section-header"><span class="section-title">' + t('dataManagement') + '</span></div>' +
           '<div class="card-block" data-action="export-json" style="cursor:pointer;">' +
             '<div>' +
-              '<div style="font-size:14px;font-weight:600;">Veriyi Dışa Aktar (JSON)</div>' +
-              '<div style="font-size:12px;color:var(--text-muted);">Yedek dosyası indir</div>' +
+              '<div style="font-size:14px;font-weight:600;">' + t('exportJsonTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('exportJsonSub') + '</div>' +
             '</div>' +
-            '<span class="btn-mini">İndir</span>' +
+            '<span class="btn-mini">' + t('downloadBtn') + '</span>' +
           '</div>' +
 
           '<div class="card-block" data-action="import-json" style="cursor:pointer;">' +
             '<div>' +
-              '<div style="font-size:14px;font-weight:600;">Yedekten Geri Yükle</div>' +
-              '<div style="font-size:12px;color:var(--text-muted);">JSON dosyasından içe aktar</div>' +
+              '<div style="font-size:14px;font-weight:600;">' + t('importJsonTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('importJsonSub') + '</div>' +
             '</div>' +
-            '<span class="btn-mini">Yükle</span>' +
+            '<span class="btn-mini">' + t('uploadBtn') + '</span>' +
           '</div>' +
 
           (readV4() ? '<div class="card-block" data-action="restore-v4" style="cursor:pointer;">' +
             '<div>' +
-              '<div style="font-size:14px;font-weight:600;">Eski Sürüm Verilerini Getir</div>' +
-              '<div style="font-size:12px;color:var(--text-muted);">İlk sürümde girdiğin kayıtlar</div>' +
+              '<div style="font-size:14px;font-weight:600;">' + t('restoreV4Title') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('restoreV4Sub') + '</div>' +
             '</div>' +
-            '<span class="btn-mini">Getir</span>' +
+            '<span class="btn-mini">' + t('restoreBtn') + '</span>' +
           '</div>' : '') +
 
           '<div class="card-block" data-action="reset-demo" style="cursor:pointer;">' +
             '<div>' +
-              '<div style="font-size:14px;font-weight:600;">Örnek Verileri Sıfırla</div>' +
-              '<div style="font-size:12px;color:var(--text-muted);">Başlangıç verilerine dön</div>' +
+              '<div style="font-size:14px;font-weight:600;">' + t('resetDemoTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('resetDemoSub') + '</div>' +
             '</div>' +
-            '<span class="btn-mini">Sıfırla</span>' +
+            '<span class="btn-mini">' + t('resetBtn') + '</span>' +
           '</div>' +
 
           '<div class="card-block" style="margin-top:20px;">' +
@@ -1599,7 +2269,7 @@
               renderLogoHTML(38) +
               '<div>' +
                 '<div style="font-size:14px;font-weight:700;">Minimal Finans</div>' +
-                '<div style="font-size:12px;color:var(--text-muted);">Yerel depolama · Sunucusuz gizli bütçe</div>' +
+                '<div style="font-size:12px;color:var(--text-muted);">' + t('aboutSub') + '</div>' +
               '</div>' +
             '</div>' +
           '</div>';
@@ -1617,36 +2287,202 @@
 
       function openQuickMenu() {
         openModal(
-          '<div class="sheet-title">Yeni Ekle</div>' +
+          '<div class="sheet-title">' + t('quickAddTitle') + '</div>' +
           '<div class="action-tile" data-action="new-tx">' +
             '<div class="tx-icon-box">' + ICONS.cart + '</div>' +
             '<div>' +
-              '<div style="font-size:15px;font-weight:600;">Harcama veya Gelir</div>' +
-              '<div style="font-size:12px;color:var(--text-muted);">Hesaptan gider düş veya gelir ekle</div>' +
+              '<div style="font-size:15px;font-weight:600;">' + t('quickTxTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('quickTxSub') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="action-tile" data-action="new-transfer">' +
+            '<div class="tx-icon-box">' + ICONS.transfer + '</div>' +
+            '<div>' +
+              '<div style="font-size:15px;font-weight:600;">' + t('quickTransferTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('quickTransferSub') + '</div>' +
             '</div>' +
           '</div>' +
           '<div class="action-tile" data-action="new-debt" data-type="owed">' +
             '<div class="tx-icon-box">' + ICONS.debt + '</div>' +
             '<div>' +
-              '<div style="font-size:15px;font-weight:600;">Borç veya Alacak Ekle</div>' +
-              '<div style="font-size:12px;color:var(--text-muted);">Verecek veya alacak kaydı oluştur</div>' +
+              '<div style="font-size:15px;font-weight:600;">' + t('quickDebtTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('quickDebtSub') + '</div>' +
             '</div>' +
           '</div>' +
           '<div class="action-tile" data-action="new-account">' +
             '<div class="tx-icon-box">' + ICONS.bank + '</div>' +
             '<div>' +
-              '<div style="font-size:15px;font-weight:600;">Yeni Hesap</div>' +
-              '<div style="font-size:12px;color:var(--text-muted);">₺ veya € sanal hesap oluştur</div>' +
+              '<div style="font-size:15px;font-weight:600;">' + t('quickAccTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('quickAccSub') + '</div>' +
             '</div>' +
           '</div>' +
           '<div class="action-tile" data-action="new-category">' +
             '<div class="tx-icon-box">' + ICONS.bag + '</div>' +
             '<div>' +
-              '<div style="font-size:15px;font-weight:600;">Yeni Kategori</div>' +
-              '<div style="font-size:12px;color:var(--text-muted);">Özel harcama kategorisi tanımla</div>' +
+              '<div style="font-size:15px;font-weight:600;">' + t('quickCatTitle') + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t('quickCatSub') + '</div>' +
             '</div>' +
           '</div>'
         );
+      }
+
+      /* Transfer Between Accounts */
+      function openTransferModal() {
+        if (state.accounts.length < 2) {
+          openAccountModal('');
+          return;
+        }
+        const fromAcc = state.accounts[0];
+        const toAcc = state.accounts[1];
+        const today = localDate(new Date());
+
+        openModal(
+          '<div class="sheet-title">' + t('transferModalTitle') + '</div>' +
+          '<div class="form-group">' +
+            '<label class="form-label">' + t('fromAccountLabel') + '</label>' +
+            '<select id="trFromSelect">' +
+              state.accounts.map(a => '<option value="' + escapeHtml(a.id) + '" ' + (a.id === fromAcc.id ? 'selected' : '') + '>' + escapeHtml(a.name) + ' (' + formatMoney(a.balance, a.currency) + ')</option>').join('') +
+            '</select>' +
+          '</div>' +
+          '<div class="form-group">' +
+            '<label class="form-label">' + t('toAccountLabel') + '</label>' +
+            '<select id="trToSelect">' +
+              state.accounts.map(a => '<option value="' + escapeHtml(a.id) + '" ' + (a.id === toAcc.id ? 'selected' : '') + '>' + escapeHtml(a.name) + ' (' + formatMoney(a.balance, a.currency) + ')</option>').join('') +
+            '</select>' +
+          '</div>' +
+          '<div class="form-group">' +
+            '<label class="form-label" id="trFromAmtLabel">' + t('transferAmountLabel') + ' (' + fromAcc.currency + ')</label>' +
+            '<input type="number" inputmode="decimal" id="trFromAmountInput" placeholder="0" />' +
+          '</div>' +
+          '<div class="form-group" id="trRateGroup" style="display:' + (fromAcc.currency !== toAcc.currency ? 'block' : 'none') + ';">' +
+            '<label class="form-label">' + t('exchangeRateUsed') + ' (1 € = ? ₺)</label>' +
+            '<input type="number" step="0.01" inputmode="decimal" id="trRateInput" value="' + Number(state.eurRate).toFixed(2) + '" />' +
+          '</div>' +
+          '<div class="form-group">' +
+            '<label class="form-label" id="trToAmtLabel">' + t('targetReceivesLabel') + ' (' + toAcc.currency + ')</label>' +
+            '<input type="number" step="0.01" inputmode="decimal" id="trToAmountInput" placeholder="0" />' +
+          '</div>' +
+          '<div class="form-group">' +
+            '<label class="form-label">' + t('noteLabel') + '</label>' +
+            '<input type="text" id="trNoteInput" placeholder="' + t('transferNotePlaceholder') + '" />' +
+          '</div>' +
+          '<div class="form-group">' +
+            '<label class="form-label">' + t('dateLabel') + '</label>' +
+            '<input type="date" id="trDateInput" value="' + today + '" />' +
+          '</div>' +
+          '<button type="button" class="btn-full" data-action="save-transfer">' + t('executeTransferBtn') + '</button>'
+        );
+
+        bindTransferAutoCalc();
+      }
+
+      function bindTransferAutoCalc() {
+        const fromSel = document.getElementById('trFromSelect');
+        const toSel = document.getElementById('trToSelect');
+        const fromInp = document.getElementById('trFromAmountInput');
+        const toInp = document.getElementById('trToAmountInput');
+        const rateInp = document.getElementById('trRateInput');
+        const rateGrp = document.getElementById('trRateGroup');
+        const fromLbl = document.getElementById('trFromAmtLabel');
+        const toLbl = document.getElementById('trToAmtLabel');
+
+        function recalc() {
+          const fAcc = state.accounts.find(a => a.id === fromSel.value);
+          const tAcc = state.accounts.find(a => a.id === toSel.value);
+          if (!fAcc || !tAcc) return;
+          fromLbl.textContent = t('transferAmountLabel') + ' (' + fAcc.currency + ')';
+          toLbl.textContent = t('targetReceivesLabel') + ' (' + tAcc.currency + ')';
+          const diffCurr = fAcc.currency !== tAcc.currency;
+          rateGrp.style.display = diffCurr ? 'block' : 'none';
+
+          const amt = parseFloat(fromInp.value);
+          if (!amt || amt <= 0) {
+            toInp.value = '';
+            return;
+          }
+          if (!diffCurr) {
+            toInp.value = amt;
+          } else {
+            const r = parseFloat(rateInp.value) || Number(state.eurRate) || 38.5;
+            const converted = fAcc.currency === 'EUR' ? amt * r : amt / r;
+            toInp.value = Number(converted.toFixed(2));
+          }
+        }
+
+        if (fromSel) fromSel.addEventListener('change', recalc);
+        if (toSel) toSel.addEventListener('change', recalc);
+        if (fromInp) fromInp.addEventListener('input', recalc);
+        if (rateInp) rateInp.addEventListener('input', recalc);
+      }
+
+      function saveTransfer() {
+        const fromId = document.getElementById('trFromSelect').value;
+        const toId = document.getElementById('trToSelect').value;
+        if (fromId === toId) return;
+
+        const fromAcc = state.accounts.find(a => a.id === fromId);
+        const toAcc = state.accounts.find(a => a.id === toId);
+        if (!fromAcc || !toAcc) return;
+
+        const fromAmount = parseFloat(document.getElementById('trFromAmountInput').value);
+        const toAmount = parseFloat(document.getElementById('trToAmountInput').value);
+        if (!fromAmount || fromAmount <= 0 || !toAmount || toAmount <= 0) return;
+
+        const note = document.getElementById('trNoteInput').value.trim() || (fromAcc.name + ' → ' + toAcc.name);
+        const date = document.getElementById('trDateInput').value || localDate(new Date());
+
+        fromAcc.balance = Number((fromAcc.balance - fromAmount).toFixed(2));
+        toAcc.balance = Number((toAcc.balance + toAmount).toFixed(2));
+
+        state.transactions.unshift({
+          id: 'tx_' + Date.now(),
+          type: 'transfer',
+          amount: fromAmount,
+          currency: fromAcc.currency,
+          toAmount: toAmount,
+          toCurrency: toAcc.currency,
+          accountId: fromAcc.id,
+          toAccountId: toAcc.id,
+          categoryId: 'transfer',
+          sub: '',
+          note,
+          date
+        });
+
+        saveState(state);
+        closeModal();
+        render();
+      }
+
+      /* Monthly Spending Limit Modal */
+      function openLimitModal() {
+        draftLimitCurrency = state.monthlyLimitCurrency || 'TRY';
+        const curVal = Number(state.monthlyLimit) || '';
+        openModal(
+          '<div class="sheet-title">' + t('limitModalTitle') + '</div>' +
+          '<div class="form-group">' +
+            '<label class="form-label">' + t('limitCurrLabel') + '</label>' +
+            '<div class="pill-tabs">' +
+              '<button type="button" class="pill-tab ' + (draftLimitCurrency === 'TRY' ? 'active' : '') + '" data-action="limit-curr" data-curr="TRY">₺ TRY</button>' +
+              '<button type="button" class="pill-tab ' + (draftLimitCurrency === 'EUR' ? 'active' : '') + '" data-action="limit-curr" data-curr="EUR">€ EUR</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="form-group">' +
+            '<label class="form-label">' + t('limitAmountLabel') + '</label>' +
+            '<input type="number" inputmode="decimal" id="monthlyLimitInput" value="' + curVal + '" placeholder="0" />' +
+          '</div>' +
+          '<button type="button" class="btn-full" data-action="save-limit">' + t('saveLimitBtn') + '</button>' +
+          (Number(state.monthlyLimit) > 0 ? '<button type="button" class="btn-danger-outline" data-action="remove-limit">' + t('removeLimitBtn') + '</button>' : '')
+        );
+      }
+
+      function saveLimit() {
+        const val = parseFloat(document.getElementById('monthlyLimitInput').value);
+        state.monthlyLimit = val && val > 0 ? val : 0;
+        state.monthlyLimitCurrency = draftLimitCurrency;
+        saveState(state);
+        closeModal();
+        render();
       }
 
       function openTxModal(defaultType, presetCatId) {
@@ -1663,19 +2499,19 @@
         const today = localDate(new Date());
 
         openModal(
-          '<div class="sheet-title">İşlem Ekle</div>' +
+          '<div class="sheet-title">' + t('addTxTitle') + '</div>' +
           '<div class="pill-tabs">' +
-            '<button type="button" class="pill-tab ' + (draftTxType === 'expense' ? 'active' : '') + '" data-action="tx-type" data-type="expense">Gider</button>' +
-            '<button type="button" class="pill-tab ' + (draftTxType === 'income' ? 'active' : '') + '" data-action="tx-type" data-type="income">Gelir</button>' +
+            '<button type="button" class="pill-tab ' + (draftTxType === 'expense' ? 'active' : '') + '" data-action="tx-type" data-type="expense">' + t('expense') + '</button>' +
+            '<button type="button" class="pill-tab ' + (draftTxType === 'income' ? 'active' : '') + '" data-action="tx-type" data-type="income">' + t('income') + '</button>' +
           '</div>' +
 
           '<div class="form-group">' +
-            '<label class="form-label">Tutar (' + (acc ? acc.currency : 'TRY') + ')</label>' +
+            '<label class="form-label">' + t('amountLabel') + ' (' + (acc ? acc.currency : 'TRY') + ')</label>' +
             '<input type="number" inputmode="decimal" id="txAmountInput" placeholder="0" />' +
           '</div>' +
 
           '<div class="form-group">' +
-            '<label class="form-label">Hesap</label>' +
+            '<label class="form-label">' + t('accountLabel') + '</label>' +
             '<div class="chip-row">' +
               state.accounts.map(a =>
                 '<button type="button" class="chip ' + (a.id === draftTxAcc ? 'selected' : '') + '" data-action="tx-acc" data-id="' + escapeHtml(a.id) + '">' +
@@ -1687,7 +2523,7 @@
 
           (draftTxType === 'expense' ?
             '<div class="form-group">' +
-              '<label class="form-label">Kategori</label>' +
+              '<label class="form-label">' + t('categoryLabel') + '</label>' +
               '<div class="chip-row">' +
                 state.categories.map(c =>
                   '<button type="button" class="chip ' + (c.id === draftTxCat ? 'selected' : '') + '" data-action="tx-cat" data-id="' + escapeHtml(c.id) + '">' +
@@ -1698,7 +2534,7 @@
             '</div>' +
             (cat && cat.subs && cat.subs.length > 0 ?
               '<div class="form-group">' +
-                '<label class="form-label">Alt Kategori (İsteğe Bağlı)</label>' +
+                '<label class="form-label">' + t('subCategoryOpt') + '</label>' +
                 '<div class="chip-row">' +
                   cat.subs.map(s =>
                     '<button type="button" class="chip ' + (s === draftTxSub ? 'selected' : '') + '" data-action="tx-sub" data-sub="' + escapeHtml(s) + '">' +
@@ -1710,16 +2546,16 @@
           : '') +
 
           '<div class="form-group">' +
-            '<label class="form-label">Açıklama</label>' +
-            '<input type="text" id="txNoteInput" placeholder="Örn: Haftalık market" />' +
+            '<label class="form-label">' + t('noteLabel') + '</label>' +
+            '<input type="text" id="txNoteInput" placeholder="' + t('notePlaceholder') + '" />' +
           '</div>' +
 
           '<div class="form-group">' +
-            '<label class="form-label">Tarih</label>' +
+            '<label class="form-label">' + t('dateLabel') + '</label>' +
             '<input type="date" id="txDateInput" value="' + today + '" />' +
           '</div>' +
 
-          '<button type="button" class="btn-full" data-action="save-tx">Kaydet</button>'
+          '<button type="button" class="btn-full" data-action="save-tx">' + t('saveBtn') + '</button>'
         );
       }
 
@@ -1757,19 +2593,23 @@
         if (!tx) return;
         const cat = state.categories.find(c => c.id === tx.categoryId);
         const acc = state.accounts.find(a => a.id === tx.accountId);
+        const toAcc = tx.toAccountId ? state.accounts.find(a => a.id === tx.toAccountId) : null;
+        const isTr = tx.type === 'transfer';
 
         openModal(
-          '<div class="sheet-title">İşlem Detayı</div>' +
+          '<div class="sheet-title">' + t('txDetailTitle') + '</div>' +
           '<div style="font-size:28px;font-weight:700;margin-bottom:12px;" class="tabular">' +
-            (tx.type === 'income' ? '+' : '-') + formatMoney(tx.amount, tx.currency) +
+            (isTr
+              ? formatMoney(tx.amount, tx.currency) + (tx.toAmount ? ' → ' + formatMoney(tx.toAmount, tx.toCurrency || tx.currency) : '')
+              : ((tx.type === 'income' ? '+' : '-') + formatMoney(tx.amount, tx.currency))) +
           '</div>' +
           '<div style="font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:18px;">' +
-            '<div><strong>Açıklama:</strong> ' + escapeHtml(tx.note || '-') + '</div>' +
-            '<div><strong>Kategori:</strong> ' + (tx.categoryId === 'debt' ? 'Borç/Alacak' : tx.type === 'income' ? 'Gelir' : escapeHtml(cat ? cat.name : '-')) + (tx.sub ? ' / ' + escapeHtml(tx.sub) : '') + '</div>' +
-            '<div><strong>Hesap:</strong> ' + escapeHtml(acc ? acc.name : '-') + '</div>' +
-            '<div><strong>Tarih:</strong> ' + escapeHtml(tx.date) + '</div>' +
+            '<div><strong>' + t('noteLabel') + ':</strong> ' + escapeHtml(tx.note || '-') + '</div>' +
+            '<div><strong>' + t('categoryLabel') + ':</strong> ' + (isTr ? t('transfer') : (tx.categoryId === 'debt' ? t('debtCategory') : tx.type === 'income' ? t('income') : escapeHtml(cat ? cat.name : '-'))) + (tx.sub ? ' / ' + escapeHtml(tx.sub) : '') + '</div>' +
+            '<div><strong>' + t('accountLabel') + ':</strong> ' + escapeHtml(acc ? acc.name : '-') + (isTr && toAcc ? ' → ' + escapeHtml(toAcc.name) : '') + '</div>' +
+            '<div><strong>' + t('dateLabel') + ':</strong> ' + escapeHtml(tx.date) + '</div>' +
           '</div>' +
-          '<button type="button" class="btn-danger-outline" data-action="delete-tx" data-id="' + escapeHtml(tx.id) + '">İşlemi Sil ve Bakiyeyi Düzelt</button>'
+          '<button type="button" class="btn-danger-outline" data-action="delete-tx" data-id="' + escapeHtml(tx.id) + '">' + t('deleteTxBtn') + '</button>'
         );
       }
 
@@ -1778,7 +2618,11 @@
         if (idx === -1) return;
         const tx = state.transactions[idx];
         const acc = state.accounts.find(a => a.id === tx.accountId);
-        if (acc) {
+        if (tx.type === 'transfer') {
+          if (acc) acc.balance = Number((acc.balance + tx.amount).toFixed(2));
+          const toAcc = state.accounts.find(a => a.id === tx.toAccountId);
+          if (toAcc) toAcc.balance = Number((toAcc.balance - (tx.toAmount || tx.amount)).toFixed(2));
+        } else if (acc) {
           if (tx.type === 'expense') acc.balance += tx.amount;
           else acc.balance -= tx.amount;
         }
@@ -1806,23 +2650,23 @@
         openModal(
           '<div class="sheet-title">' +
             '<span>' + escapeHtml(cat.name) + '</span>' +
-            '<button type="button" class="btn-mini primary" data-action="add-tx-cat" data-id="' + escapeHtml(cat.id) + '">+ Ekle</button>' +
+            '<button type="button" class="btn-mini primary" data-action="add-tx-cat" data-id="' + escapeHtml(cat.id) + '">' + t('addBtn') + '</button>' +
           '</div>' +
 
           '<div class="form-group">' +
-            '<label class="form-label">Alt Kategoriler</label>' +
+            '<label class="form-label">' + t('subCategoriesLabel') + '</label>' +
             '<div class="chip-row" style="margin-bottom:8px;">' +
               (cat.subs || []).map(s => '<span class="chip selected">' + escapeHtml(s) + '</span>').join('') +
             '</div>' +
             '<div style="display:flex;gap:8px;">' +
-              '<input type="text" id="newSubInput" placeholder="Yeni alt kategori..." />' +
-              '<button type="button" class="btn-mini primary" data-action="add-sub" data-id="' + escapeHtml(cat.id) + '">Ekle</button>' +
+              '<input type="text" id="newSubInput" placeholder="' + t('newSubPlaceholder') + '" />' +
+              '<button type="button" class="btn-mini primary" data-action="add-sub" data-id="' + escapeHtml(cat.id) + '">' + t('addPlainBtn') + '</button>' +
             '</div>' +
           '</div>' +
 
-          '<div class="section-header"><span class="section-title">Son Harcamalar (' + txs.length + ')</span></div>' +
+          '<div class="section-header"><span class="section-title">' + t('recentExpensesCount') + ' (' + txs.length + ')</span></div>' +
           '<div class="tx-list">' +
-            (txs.length === 0 ? '<div class="empty-state">Bu kategoride henüz harcama yok.</div>' : txs.map(tx =>
+            (txs.length === 0 ? '<div class="empty-state">' + t('noCategoryExpense') + '</div>' : txs.map(tx =>
               '<div class="tx-item" style="background:var(--surface-elevated);" data-action="open-tx" data-id="' + escapeHtml(tx.id) + '">' +
                 '<div>' +
                   '<div class="tx-title">' + escapeHtml(tx.note || cat.name) + '</div>' +
@@ -1847,50 +2691,85 @@
         }
       }
 
+      /* Create & Edit Debt Modal */
       function openDebtModal(defaultType) {
         draftDebtType = defaultType || 'owed';
-        renderDebtModalForm();
+        syncAccountOnDebtCreate = false;
+        renderDebtModalForm(null);
       }
 
-      function renderDebtModalForm() {
+      function openEditDebtModal(debtId) {
+        const d = (state.debts || []).find(item => item.id === debtId);
+        if (!d) return;
+        draftDebtType = d.type || 'owed';
+        syncAccountOnDebtCreate = false;
+        renderDebtModalForm(d);
+      }
+
+      function renderDebtModalForm(existingDebt) {
+        const isEdit = Boolean(existingDebt);
+        const paidSoFar = isEdit ? Math.max(0, Number(existingDebt.totalAmount) - Number(existingDebt.remainingAmount)) : 0;
+
         openModal(
-          '<div class="sheet-title">Yeni Borç / Alacak</div>' +
+          '<div class="sheet-title">' + (isEdit ? t('editDebtTitle') : t('newDebtTitle')) + '</div>' +
           '<div class="pill-tabs">' +
-            '<button type="button" class="pill-tab ' + (draftDebtType === 'owed' ? 'active' : '') + '" data-action="debt-type" data-type="owed">Borcum (Vereceğim)</button>' +
-            '<button type="button" class="pill-tab ' + (draftDebtType === 'receivable' ? 'active' : '') + '" data-action="debt-type" data-type="receivable">Alacağım</button>' +
+            '<button type="button" class="pill-tab ' + (draftDebtType === 'owed' ? 'active' : '') + '" data-action="debt-type" data-type="owed" data-edit-id="' + (isEdit ? escapeHtml(existingDebt.id) : '') + '">' + t('owedTabLabel') + '</button>' +
+            '<button type="button" class="pill-tab ' + (draftDebtType === 'receivable' ? 'active' : '') + '" data-action="debt-type" data-type="receivable" data-edit-id="' + (isEdit ? escapeHtml(existingDebt.id) : '') + '">' + t('receivableTabLabel') + '</button>' +
           '</div>' +
 
           '<div class="form-group">' +
-            '<label class="form-label">' + (draftDebtType === 'owed' ? 'Kime / Kurum Adı' : 'Kimden Alınacak') + '</label>' +
-            '<input type="text" id="debtPersonInput" placeholder="Örn: Kredi Kartı, Ahmet..." />' +
+            '<label class="form-label">' + (draftDebtType === 'owed' ? t('personOwedLabel') : t('personReceivableLabel')) + '</label>' +
+            '<input type="text" id="debtPersonInput" value="' + (isEdit ? escapeHtml(existingDebt.person) : '') + '" placeholder="' + t('personPlaceholder') + '" />' +
           '</div>' +
 
           '<div class="form-group">' +
-            '<label class="form-label">Toplam Tutar & Para Birimi</label>' +
+            '<label class="form-label">' + t('totalAmountCurrLabel') + '</label>' +
             '<div style="display:flex;gap:8px;">' +
-              '<input type="number" inputmode="decimal" id="debtAmountInput" placeholder="0" style="flex:2;" />' +
+              '<input type="number" inputmode="decimal" id="debtAmountInput" value="' + (isEdit ? existingDebt.totalAmount : '') + '" placeholder="0" style="flex:2;" />' +
               '<select id="debtCurrSelect" style="flex:1;">' +
-                '<option value="TRY">₺ TRY</option>' +
-                '<option value="EUR">€ EUR</option>' +
+                '<option value="TRY" ' + (isEdit && existingDebt.currency === 'TRY' ? 'selected' : '') + '>₺ TRY</option>' +
+                '<option value="EUR" ' + (isEdit && existingDebt.currency === 'EUR' ? 'selected' : '') + '>€ EUR</option>' +
               '</select>' +
             '</div>' +
           '</div>' +
 
+          (isEdit ?
+            '<div class="form-group">' +
+              '<label class="form-label">' + t('paidAmountLabel') + '</label>' +
+              '<input type="number" inputmode="decimal" id="debtPaidEditInput" value="' + paidSoFar + '" placeholder="0" />' +
+              '<div class="hint-text">' + t('paidEditHint') + '</div>' +
+            '</div>' : '') +
+
           '<div class="form-group">' +
-            '<label class="form-label">Açıklama / Taksit Notu (İsteğe Bağlı)</label>' +
-            '<input type="text" id="debtNoteInput" placeholder="Örn: 3 taksit, ortak yemek..." />' +
+            '<label class="form-label">' + t('debtNoteLabel') + '</label>' +
+            '<input type="text" id="debtNoteInput" value="' + (isEdit ? escapeHtml(existingDebt.note) : '') + '" placeholder="' + t('debtNotePlaceholder') + '" />' +
           '</div>' +
 
           '<div class="form-group">' +
-            '<label class="form-label">Son Ödeme / Vade Tarihi (İsteğe Bağlı)</label>' +
-            '<input type="date" id="debtDueInput" />' +
+            '<label class="form-label">' + t('dueDateLabel') + '</label>' +
+            '<input type="date" id="debtDueInput" value="' + (isEdit && existingDebt.dueDate ? escapeHtml(existingDebt.dueDate) : '') + '" />' +
           '</div>' +
 
-          '<button type="button" class="btn-full" data-action="save-debt">Kaydet</button>'
+          (!isEdit ?
+            '<div class="toggle-row" data-action="toggle-debt-create-sync">' +
+              '<div>' +
+                '<div style="font-size:13px;font-weight:600;">' + t('initialAccountSyncTitle') + '</div>' +
+                '<div style="font-size:11px;color:var(--text-muted);">' + (draftDebtType === 'owed' ? t('initialOwedSyncSub') : t('initialReceivableSyncSub')) + '</div>' +
+              '</div>' +
+              '<span class="btn-mini ' + (syncAccountOnDebtCreate ? 'primary' : '') + '" id="createSyncCheckLabel">' + (syncAccountOnDebtCreate ? t('onLabel') : t('offLabel')) + '</span>' +
+            '</div>' +
+            '<div class="form-group" id="debtCreateAccWrap" style="display:' + (syncAccountOnDebtCreate ? 'block' : 'none') + ';">' +
+              '<label class="form-label">' + t('relatedAccountLabel') + '</label>' +
+              '<select id="debtCreateAccSelect">' +
+                state.accounts.map(a => '<option value="' + escapeHtml(a.id) + '">' + escapeHtml(a.name) + ' (' + formatMoney(a.balance, a.currency) + ')</option>').join('') +
+              '</select>' +
+            '</div>' : '') +
+
+          '<button type="button" class="btn-full" data-action="save-debt" data-edit-id="' + (isEdit ? escapeHtml(existingDebt.id) : '') + '">' + t('saveBtn') + '</button>'
         );
       }
 
-      function saveDebt() {
+      function saveDebt(editId) {
         const person = document.getElementById('debtPersonInput').value.trim();
         const totalAmount = parseFloat(document.getElementById('debtAmountInput').value);
         if (!person || !totalAmount || totalAmount <= 0) return;
@@ -1900,22 +2779,99 @@
         const dueDate = document.getElementById('debtDueInput').value;
 
         if (!Array.isArray(state.debts)) state.debts = [];
-        state.debts.unshift({
-          id: 'debt_' + Date.now(),
-          type: draftDebtType,
-          person,
-          note,
-          totalAmount,
-          remainingAmount: totalAmount,
-          currency,
-          dueDate,
-          payments: []
-        });
+
+        if (editId) {
+          const existing = state.debts.find(d => d.id === editId);
+          if (existing) {
+            const paidInputEl = document.getElementById('debtPaidEditInput');
+            const paidVal = paidInputEl ? Math.max(0, parseFloat(paidInputEl.value) || 0) : (existing.totalAmount - existing.remainingAmount);
+            const oldPaid = Math.max(0, Number((existing.totalAmount - existing.remainingAmount).toFixed(2)));
+            const oldCurrency = existing.currency;
+            let newPaid = paidVal;
+            if (!Array.isArray(existing.payments)) existing.payments = [];
+            if (currency !== oldCurrency) {
+              existing.payments.forEach(p => { p.amount = convert(p.amount, oldCurrency, currency); });
+              if (Math.abs(paidVal - oldPaid) < 0.005) newPaid = convert(oldPaid, oldCurrency, currency);
+            }
+            newPaid = Math.min(totalAmount, newPaid);
+            const curPaid = currency !== oldCurrency ? convert(oldPaid, oldCurrency, currency) : oldPaid;
+            const diff = Number((newPaid - curPaid).toFixed(2));
+            if (Math.abs(diff) >= 0.01) {
+              existing.payments.unshift({ id: 'dp_' + Date.now(), amount: diff, date: localDate(new Date()), note: t('adjustNote') });
+            }
+            existing.type = draftDebtType;
+            existing.person = person;
+            existing.note = note;
+            existing.totalAmount = totalAmount;
+            existing.remainingAmount = Math.max(0, Number((totalAmount - newPaid).toFixed(2)));
+            existing.currency = currency;
+            existing.dueDate = dueDate;
+          }
+        } else {
+          const newDebtId = 'debt_' + Date.now();
+          state.debts.unshift({
+            id: newDebtId,
+            type: draftDebtType,
+            person,
+            note,
+            totalAmount,
+            remainingAmount: totalAmount,
+            currency,
+            dueDate,
+            payments: []
+          });
+
+          // If user borrowed money (owed) -> income to account & stats; if lent money (receivable) -> expense from account & stats
+          if (syncAccountOnDebtCreate) {
+            const accSelect = document.getElementById('debtCreateAccSelect');
+            const acc = state.accounts.find(a => a.id === (accSelect ? accSelect.value : '')) || state.accounts[0];
+            if (acc) {
+              const accDelta = convert(totalAmount, currency, acc.currency);
+              if (draftDebtType === 'owed') acc.balance = Number((acc.balance + accDelta).toFixed(2));
+              else acc.balance = Number((acc.balance - accDelta).toFixed(2));
+
+              state.transactions.unshift({
+                id: 'tx_' + Date.now(),
+                type: draftDebtType === 'owed' ? 'income' : 'expense',
+                amount: accDelta,
+                currency: acc.currency,
+                accountId: acc.id,
+                categoryId: 'debt',
+                debtId: newDebtId,
+                sub: '',
+                note: (draftDebtType === 'owed' ? (state.lang === 'en' ? 'Borrowed: ' : 'Alınan Borç: ') : (state.lang === 'en' ? 'Lent: ' : 'Verilen Borç: ')) + person,
+                date: localDate(new Date())
+              });
+            }
+          }
+        }
 
         debtTabMode = draftDebtType;
         saveState(state);
         closeModal();
         switchTab('debts');
+      }
+
+      function completeDebtImmediately(debtId) {
+        const d = (state.debts || []).find(item => item.id === debtId);
+        if (!d) return;
+        const rem = Math.max(0, Number(d.remainingAmount) || 0);
+        if (rem <= 0) return;
+
+        const today = localDate(new Date());
+        const paymentId = 'dp_' + Date.now();
+        d.remainingAmount = 0;
+        if (!Array.isArray(d.payments)) d.payments = [];
+        d.payments.unshift({
+          id: paymentId,
+          amount: rem,
+          date: today,
+          note: t('closingPayNote')
+        });
+
+        saveState(state);
+        closeModal();
+        render();
       }
 
       function openDebtDetail(debtId) {
@@ -1930,55 +2886,59 @@
 
         openModal(
           '<div class="sheet-title">' +
-            '<span>' + escapeHtml(d.person) + '</span>' +
-            '<span class="currency-badge">' + (d.type === 'owed' ? 'Borcum' : 'Alacağım') + '</span>' +
+            '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(d.person) + '</span>' +
+            '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
+              '<button type="button" class="btn-mini" data-action="edit-debt" data-id="' + escapeHtml(d.id) + '">' + t('editShort') + '</button>' +
+              '<span class="currency-badge">' + (d.type === 'owed' ? t('owedBadge') : t('receivableBadge')) + '</span>' +
+            '</div>' +
           '</div>' +
 
           '<div style="margin-bottom:16px;">' +
-            '<div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">Kalan Tutar</div>' +
+            '<div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">' + t('remainingAmountLabel') + '</div>' +
             '<div style="font-size:30px;font-weight:700;" class="tabular ' + (isClosed ? '' : (d.type === 'owed' ? 'text-danger' : 'text-success')) + '">' +
-              (isClosed ? 'Kapandı' : formatMoney(rem, d.currency)) +
+              (isClosed ? t('closed') : formatMoney(rem, d.currency)) +
             '</div>' +
             '<div style="font-size:12px;color:var(--text-muted);margin-top:3px;" class="tabular">' +
-              'Toplam: ' + formatMoney(d.totalAmount, d.currency) + (d.dueDate ? ' · Vade: ' + escapeHtml(d.dueDate) : '') +
+              t('totalPrefix') + ': ' + formatMoney(d.totalAmount, d.currency) + (d.dueDate ? ' · ' + t('duePrefix') + ': ' + escapeHtml(d.dueDate) : '') +
             '</div>' +
           '</div>' +
 
           (!isClosed ?
             '<div class="form-group">' +
-              '<label class="form-label">' + (d.type === 'owed' ? 'Ödeme Tutarı Gir' : 'Tahsilat Tutarı Gir') + ' (' + escapeHtml(d.currency) + ')</label>' +
+              '<label class="form-label">' + (d.type === 'owed' ? t('enterPayAmount') : t('enterCollectAmount')) + ' (' + escapeHtml(d.currency) + ')</label>' +
               '<div style="display:flex;gap:8px;">' +
                 '<input type="number" inputmode="decimal" id="debtPayInput" placeholder="' + rem + '" style="flex:2;" />' +
-                '<button type="button" class="btn-mini" data-action="fill-debt-full" data-val="' + rem + '">Tamamı</button>' +
+                '<button type="button" class="btn-mini" data-action="fill-debt-full" data-val="' + rem + '">' + t('fullAmountBtn') + '</button>' +
               '</div>' +
             '</div>' +
 
             '<div class="toggle-row" data-action="toggle-debt-sync">' +
               '<div>' +
-                '<div style="font-size:13px;font-weight:600;">Hesap Bakiyesine Yansıt</div>' +
-                '<div style="font-size:11px;color:var(--text-muted);">' + (d.type === 'owed' ? 'Seçili hesaptan gider olarak düş' : 'Seçili hesaba gelir olarak ekle') + '</div>' +
+                '<div style="font-size:13px;font-weight:600;">' + t('syncPayAccountTitle') + '</div>' +
+                '<div style="font-size:11px;color:var(--text-muted);">' + (d.type === 'owed' ? t('syncPayOwedSub') : t('syncPayRecSub')) + '</div>' +
               '</div>' +
-              '<span class="btn-mini primary" id="syncCheckLabel">Açık</span>' +
+              '<span class="btn-mini primary" id="syncCheckLabel">' + t('onLabel') + '</span>' +
             '</div>' +
 
             '<div class="form-group" id="debtAccWrap">' +
-              '<label class="form-label">İlgili Hesap</label>' +
+              '<label class="form-label">' + t('relatedAccountLabel') + '</label>' +
               '<select id="debtPayAccSelect">' +
                 accountOptions.map(a => '<option value="' + escapeHtml(a.id) + '">' + escapeHtml(a.name) + ' (' + formatMoney(a.balance, a.currency) + ')</option>').join('') +
               '</select>' +
             '</div>' +
 
             '<button type="button" class="btn-full" data-action="pay-debt" data-id="' + escapeHtml(d.id) + '">' +
-              (d.type === 'owed' ? 'Ödemeyi Kaydet' : 'Tahsilatı Kaydet') +
-            '</button>' : '') +
+              (d.type === 'owed' ? t('savePaymentBtn') : t('saveCollectionBtn')) +
+            '</button>' +
+            '' : '') +
 
           (d.payments && d.payments.length > 0 ?
-            '<div class="section-header"><span class="section-title">Ödeme Geçmişi</span></div>' +
+            '<div class="section-header"><span class="section-title">' + t('paymentHistory') + '</span></div>' +
             '<div class="tx-list">' +
               d.payments.map(p =>
                 '<div class="tx-item" style="background:var(--surface-elevated);cursor:default;">' +
                   '<div>' +
-                    '<div class="tx-title">' + escapeHtml(p.note || (d.type === 'owed' ? 'Ödeme' : 'Tahsilat')) + '</div>' +
+                    '<div class="tx-title">' + escapeHtml(p.note || (d.type === 'owed' ? t('payShort') : t('collectShort'))) + '</div>' +
                     '<div class="tx-sub">' + escapeHtml(p.date) + '</div>' +
                   '</div>' +
                   '<div class="tx-amount tabular">' + formatMoney(p.amount, d.currency) + '</div>' +
@@ -1986,7 +2946,7 @@
               ).join('') +
             '</div>' : '') +
 
-          '<button type="button" class="btn-danger-outline" data-action="delete-debt" data-id="' + escapeHtml(d.id) + '">Kaydı Sil</button>'
+          '<button type="button" class="btn-danger-outline" data-action="delete-debt" data-id="' + escapeHtml(d.id) + '">' + t('deleteRecordBtn') + '</button>'
         );
       }
 
@@ -2005,7 +2965,7 @@
           id: paymentId,
           amount: applied,
           date: today,
-          note: d.remainingAmount === 0 ? 'Kapanış ödemesi' : 'Kısmi ödeme'
+          note: d.remainingAmount === 0 ? t('closingPayNote') : t('partialPayNote')
         });
 
         if (syncAccountOnDebtPay) {
@@ -2018,8 +2978,8 @@
               const rate = Number(state.eurRate) || 38.5;
               accDelta = d.currency === 'EUR' ? applied * rate : applied / rate;
             }
-            if (d.type === 'owed') acc.balance -= accDelta;
-            else acc.balance += accDelta;
+            if (d.type === 'owed') acc.balance = Number((acc.balance - accDelta).toFixed(2));
+            else acc.balance = Number((acc.balance + accDelta).toFixed(2));
 
             state.transactions.unshift({
               id: 'tx_' + Date.now(),
@@ -2031,7 +2991,7 @@
               debtId: d.id,
               paymentId: paymentId,
               sub: '',
-              note: (d.type === 'owed' ? 'Borç Ödemesi: ' : 'Alacak Tahsilatı: ') + d.person,
+              note: (d.type === 'owed' ? (state.lang === 'en' ? 'Debt Payment: ' : 'Borç Ödemesi: ') : (state.lang === 'en' ? 'Receivable Collected: ' : 'Alacak Tahsilatı: ')) + d.person,
               date: today
             });
           }
@@ -2048,24 +3008,24 @@
         draftAccCurrency = existing ? existing.currency : 'TRY';
 
         openModal(
-          '<div class="sheet-title">' + (existing ? 'Hesabı Düzenle' : 'Yeni Hesap') + '</div>' +
+          '<div class="sheet-title">' + (existing ? t('editAccountTitle') : t('newAccountTitle')) + '</div>' +
           '<div class="form-group">' +
-            '<label class="form-label">Hesap Adı (Gerçek bilgi girmeyin)</label>' +
-            '<input type="text" id="accNameInput" value="' + escapeHtml(existing ? existing.name : '') + '" placeholder="Örn: Birikim Kartım" />' +
+            '<label class="form-label">' + t('accountNameLabel') + '</label>' +
+            '<input type="text" id="accNameInput" value="' + escapeHtml(existing ? existing.name : '') + '" placeholder="' + t('accountNamePlaceholder') + '" />' +
           '</div>' +
           '<div class="form-group">' +
-            '<label class="form-label">Para Birimi</label>' +
+            '<label class="form-label">' + t('currencyLabel') + '</label>' +
             '<div class="pill-tabs">' +
               '<button type="button" class="pill-tab ' + (draftAccCurrency === 'TRY' ? 'active' : '') + '" data-action="acc-curr" data-curr="TRY">₺ TRY</button>' +
               '<button type="button" class="pill-tab ' + (draftAccCurrency === 'EUR' ? 'active' : '') + '" data-action="acc-curr" data-curr="EUR">€ EUR</button>' +
             '</div>' +
           '</div>' +
           '<div class="form-group">' +
-            '<label class="form-label">Mevcut Bakiye</label>' +
+            '<label class="form-label">' + t('currentBalanceLabel') + '</label>' +
             '<input type="number" inputmode="decimal" id="accBalInput" value="' + (existing ? existing.balance : '') + '" placeholder="0" />' +
           '</div>' +
-          '<button type="button" class="btn-full" data-action="save-account" data-id="' + escapeHtml(id) + '">Kaydet</button>' +
-          (existing && state.accounts.length > 1 ? '<button type="button" class="btn-danger-outline" data-action="delete-account" data-id="' + escapeHtml(id) + '">Hesabı Sil</button>' : '')
+          '<button type="button" class="btn-full" data-action="save-account" data-id="' + escapeHtml(id) + '">' + t('saveBtn') + '</button>' +
+          (existing && state.accounts.length > 1 ? '<button type="button" class="btn-danger-outline" data-action="delete-account" data-id="' + escapeHtml(id) + '">' + t('deleteAccountBtn') + '</button>' : '')
         );
       }
 
@@ -2099,17 +3059,17 @@
         draftCatIcon = 'bag';
         const iconKeys = ['cart', 'utensils', 'coffee', 'car', 'home', 'zap', 'repeat', 'bag', 'plane', 'heart', 'book', 'piggy'];
         openModal(
-          '<div class="sheet-title">Yeni Kategori</div>' +
+          '<div class="sheet-title">' + t('newCategoryTitle') + '</div>' +
           '<div class="form-group">' +
-            '<label class="form-label">Kategori Adı</label>' +
-            '<input type="text" id="catNameInput" placeholder="Örn: Evcil Hayvan" />' +
+            '<label class="form-label">' + t('categoryNameLabel') + '</label>' +
+            '<input type="text" id="catNameInput" placeholder="' + t('categoryNamePlaceholder') + '" />' +
           '</div>' +
           '<div class="form-group">' +
-            '<label class="form-label">Alt Kategoriler (Virgülle ayırın)</label>' +
-            '<input type="text" id="catSubsInput" placeholder="Örn: Mama, Veteriner" />' +
+            '<label class="form-label">' + t('subsCommaLabel') + '</label>' +
+            '<input type="text" id="catSubsInput" placeholder="' + t('subsCommaPlaceholder') + '" />' +
           '</div>' +
           '<div class="form-group">' +
-            '<label class="form-label">İkon Seç</label>' +
+            '<label class="form-label">' + t('pickIconLabel') + '</label>' +
             '<div class="icon-picker-grid">' +
               iconKeys.map(k =>
                 '<button type="button" class="icon-opt ' + (k === draftCatIcon ? 'selected' : '') + '" data-action="pick-cat-icon" data-icon="' + k + '">' +
@@ -2118,7 +3078,7 @@
               ).join('') +
             '</div>' +
           '</div>' +
-          '<button type="button" class="btn-full" data-action="save-category">Kategoriyi Oluştur</button>'
+          '<button type="button" class="btn-full" data-action="save-category">' + t('createCategoryBtn') + '</button>'
         );
       }
 
@@ -2140,30 +3100,30 @@
 
       function openRecurringModal() {
         openModal(
-          '<div class="sheet-title">Yeni Düzenli Ödeme</div>' +
+          '<div class="sheet-title">' + t('newRecurringTitle') + '</div>' +
           '<div class="form-group">' +
-            '<label class="form-label">Başlık</label>' +
-            '<input type="text" id="recTitleInput" placeholder="Örn: Dijital Üyelik" />' +
+            '<label class="form-label">' + t('titleLabel') + '</label>' +
+            '<input type="text" id="recTitleInput" placeholder="' + t('recurringTitlePlaceholder') + '" />' +
           '</div>' +
           '<div class="form-group">' +
-            '<label class="form-label">Tutar</label>' +
+            '<label class="form-label">' + t('amountLabel') + '</label>' +
             '<input type="number" inputmode="decimal" id="recAmountInput" placeholder="0" />' +
           '</div>' +
           '<div class="form-group">' +
-            '<label class="form-label">Para Birimi & Periyot</label>' +
+            '<label class="form-label">' + t('currencyPeriodLabel') + '</label>' +
             '<div style="display:flex;gap:8px;">' +
               '<select id="recCurrSelect"><option value="TRY">₺ TRY</option><option value="EUR">€ EUR</option></select>' +
-              '<select id="recPeriodSelect"><option value="Aylık">Aylık</option><option value="Haftalık">Haftalık</option><option value="Yıllık">Yıllık</option></select>' +
+              '<select id="recPeriodSelect"><option value="Aylık">' + t('monthly') + '</option><option value="Haftalık">' + t('weekly') + '</option><option value="Yıllık">' + t('yearly') + '</option></select>' +
             '</div>' +
           '</div>' +
           '<div class="form-group">' +
-            '<label class="form-label">Kategori & Hesap</label>' +
+            '<label class="form-label">' + t('catAndAccLabel') + '</label>' +
             '<div style="display:flex;gap:8px;">' +
               '<select id="recCatSelect">' + state.categories.map(c => '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>').join('') + '</select>' +
               '<select id="recAccSelect">' + state.accounts.map(a => '<option value="' + escapeHtml(a.id) + '">' + escapeHtml(a.name) + '</option>').join('') + '</select>' +
             '</div>' +
           '</div>' +
-          '<button type="button" class="btn-full" data-action="save-recurring">Kaydet</button>'
+          '<button type="button" class="btn-full" data-action="save-recurring">' + t('saveBtn') + '</button>'
         );
       }
 
@@ -2187,15 +3147,113 @@
         render();
       }
 
-      function openRateModal() {
+      function openRateModal(statusMsg) {
         openModal(
-          '<div class="sheet-title">Euro / TL Kuru Güncelle</div>' +
+          '<div class="sheet-title">' + t('updateRateTitle') + '</div>' +
           '<div class="form-group">' +
-            '<label class="form-label">1 Euro (€) kaç Türk Lirası (₺)?</label>' +
-            '<input type="number" step="0.01" inputmode="decimal" id="rateInput" value="' + state.eurRate + '" />' +
+            '<label class="form-label">' + t('rateInputLabel') + '</label>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<input type="number" step="0.01" inputmode="decimal" id="rateInput" value="' + Number(state.eurRate).toFixed(2) + '" style="flex:2;" />' +
+              '<button type="button" class="btn-mini primary" data-action="fetch-live-rate" style="flex:1;white-space:nowrap;">' + (isFetchingLiveRate ? t('fetchingRate') : t('fetchLiveRate')) + '</button>' +
+            '</div>' +
+            (statusMsg ? '<div class="hint-text">' + escapeHtml(statusMsg) + '</div>' : '<div class="hint-text">' + (rateStatusText() ? escapeHtml(rateStatusText()) + ' · ' : '') + t('rateManualHint') + '</div>') +
           '</div>' +
-          '<button type="button" class="btn-full" data-action="save-rate">Kuru Güncelle</button>'
+          '<button type="button" class="btn-full" data-action="save-rate">' + t('updateRateBtn') + '</button>'
         );
+      }
+
+      const RATE_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+      const RATE_SANITY_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
+
+      function formatAgo(ts) {
+        const en = state.lang === 'en';
+        const mins = Math.max(0, Math.round((Date.now() - ts) / 60000));
+        if (mins < 1) return en ? 'just now' : 'şimdi';
+        if (mins < 60) return en ? mins + ' min ago' : mins + ' dk önce';
+        const hrs = Math.round(mins / 60);
+        if (hrs < 24) return en ? hrs + ' h ago' : hrs + ' sa önce';
+        const days = Math.round(hrs / 24);
+        return en ? days + ' d ago' : days + ' gün önce';
+      }
+
+      function rateStatusText() {
+        const ts = Number(state.eurRateUpdatedAt) || 0;
+        if (!ts) return '';
+        return (state.eurRateSource === 'manual' ? (state.lang === 'en' ? 'manual' : 'elle') + ' · ' : '') + formatAgo(ts);
+      }
+
+      async function fetchJsonWithTimeout(url, ms) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), ms);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+          if (!res.ok) return null;
+          return await res.json();
+        } catch (e) {
+          return null;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      const RATE_SOURCES = [
+        { url: 'https://open.er-api.com/v6/latest/EUR', pick: d => d && d.rates && d.rates.TRY },
+        { url: 'https://api.frankfurter.app/latest?from=EUR&to=TRY', pick: d => d && d.rates && d.rates.TRY },
+        { url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json', pick: d => d && d.eur && d.eur.try }
+      ];
+
+      // returns { rate } or { error: 'failed' | 'implausible' }
+      async function getLiveRate() {
+        const current = Number(state.eurRate) || 0;
+        const fresh = (Number(state.eurRateUpdatedAt) || 0) > Date.now() - RATE_SANITY_WINDOW_MS;
+        let rejected = false;
+        for (let i = 0; i < RATE_SOURCES.length; i++) {
+          const data = await fetchJsonWithTimeout(RATE_SOURCES[i].url, 10000);
+          const rate = Number(RATE_SOURCES[i].pick(data));
+          if (!isFinite(rate) || rate <= 0) continue;
+          if (fresh && current > 0 && Math.abs(rate / current - 1) > 0.10) {
+            rejected = true;
+            continue;
+          }
+          return { rate: Number(rate.toFixed(2)) };
+        }
+        return { error: rejected ? 'implausible' : 'failed' };
+      }
+
+      function applyLiveRate(rate) {
+        state.eurRate = rate;
+        state.eurRateUpdatedAt = Date.now();
+        state.eurRateSource = 'live';
+        saveState(state);
+      }
+
+      async function fetchLiveEurTryRate() {
+        if (isFetchingLiveRate) return;
+        isFetchingLiveRate = true;
+        openRateModal('');
+        const result = await getLiveRate();
+        isFetchingLiveRate = false;
+        if (result.rate) {
+          applyLiveRate(result.rate);
+          render();
+          openRateModal(t('liveRateUpdated') + ': 1 € = ' + state.eurRate.toFixed(2) + ' ₺');
+        } else {
+          openRateModal(result.error === 'implausible' ? t('rateImplausible') : t('liveRateFailed'));
+        }
+      }
+
+      async function autoRefreshRate() {
+        if (isFetchingLiveRate || state.autoRate === false) return;
+        if (navigator.onLine === false) return;
+        const ts = Number(state.eurRateUpdatedAt) || 0;
+        if (ts && Date.now() - ts < RATE_MAX_AGE_MS) return;
+        isFetchingLiveRate = true;
+        const result = await getLiveRate();
+        isFetchingLiveRate = false;
+        if (result.rate) {
+          applyLiveRate(result.rate);
+          if (!document.getElementById('modalBackdrop').classList.contains('open')) render();
+        }
       }
 
       function exportJSON() {
@@ -2208,6 +3266,99 @@
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
+      }
+
+      /* Touch Swipe Gesture Support for Debt Cards */
+      let swipeState = null;
+
+      function closeAllSwipes(exceptCard) {
+        document.querySelectorAll('.debt-card').forEach(card => {
+          if (card !== exceptCard) {
+            card.style.transform = 'translateX(0px)';
+            card.dataset.swiped = '0';
+          }
+        });
+      }
+
+      document.addEventListener('touchstart', function (e) {
+        const card = e.target.closest('.debt-card');
+        if (!card) return;
+        const wrap = card.closest('.debt-swipe-wrap');
+        const actions = wrap ? wrap.querySelector('.debt-swipe-actions') : null;
+        const maxReveal = actions ? actions.offsetWidth : 180;
+        const touch = e.touches[0];
+        const currentlyOpen = card.dataset.swiped === '1';
+
+        closeAllSwipes(card);
+        swipeState = {
+          card,
+          startX: touch.clientX,
+          startY: touch.clientY,
+          baseOffset: currentlyOpen ? -maxReveal : 0,
+          maxReveal,
+          moved: false,
+          lockedAxis: null
+        };
+        card.classList.add('dragging');
+      }, { passive: true });
+
+      document.addEventListener('touchmove', function (e) {
+        if (!swipeState) return;
+        const touch = e.touches[0];
+        const dx = touch.clientX - swipeState.startX;
+        const dy = touch.clientY - swipeState.startY;
+
+        if (!swipeState.lockedAxis) {
+          if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+            swipeState.lockedAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+          }
+        }
+        if (swipeState.lockedAxis !== 'x') return;
+
+        swipeState.moved = true;
+        let nextX = swipeState.baseOffset + dx;
+        if (nextX > 0) nextX = 0;
+        if (nextX < -swipeState.maxReveal) nextX = -swipeState.maxReveal;
+        swipeState.card.style.transform = 'translateX(' + nextX + 'px)';
+      }, { passive: true });
+
+      document.addEventListener('touchend', function () {
+        if (!swipeState) return;
+        const { card, maxReveal, moved } = swipeState;
+        card.classList.remove('dragging');
+        if (moved) {
+          const match = (card.style.transform || '').match(/-?\d+(\.\d+)?/);
+          const currentX = match ? parseFloat(match[0]) : 0;
+          if (currentX < -(maxReveal * 0.38)) {
+            card.style.transform = 'translateX(-' + maxReveal + 'px)';
+            card.dataset.swiped = '1';
+          } else {
+            card.style.transform = 'translateX(0px)';
+            card.dataset.swiped = '0';
+          }
+          card.dataset.justSwiped = '1';
+          setTimeout(() => { card.dataset.justSwiped = '0'; }, 250);
+        }
+        swipeState = null;
+      });
+
+      const WHATS_NEW_VERSION = '2026-12-09';
+
+      function showWhatsNewOnce() {
+        if (state.seenVersion === WHATS_NEW_VERSION) return;
+        const show = !wasFreshInstall;
+        state.seenVersion = WHATS_NEW_VERSION;
+        saveState(state);
+        if (!show) return;
+        openModal(
+          '<div class="sheet-title">' + t('wnTitle') + '</div>' +
+          '<div style="font-size:14px;line-height:1.55;">' +
+            ['wn1', 'wn2', 'wn3', 'wn4', 'wn5', 'wn6'].map(k =>
+              '<div style="background:var(--surface-elevated);border-radius:14px;padding:12px 14px;margin-bottom:8px;">' + escapeHtml(t(k)) + '</div>'
+            ).join('') +
+          '</div>' +
+          '<button type="button" class="btn-full" data-action="close-whats-new">' + t('wnBtn') + '</button>'
+        );
       }
 
       /* Global Delegated Event Listeners */
@@ -2225,29 +3376,62 @@
 
         const el = e.target.closest('[data-action]');
         if (!el) return;
+
+        if (el.classList.contains('debt-card') && el.dataset.justSwiped === '1') {
+          return;
+        }
+        if (el.classList.contains('debt-card') && el.dataset.swiped === '1') {
+          el.style.transform = 'translateX(0px)';
+          el.dataset.swiped = '0';
+          return;
+        }
+
         const action = el.dataset.action;
 
         const questions = {
-          'reset-demo': 'Tüm verilerin silinip örnek veriler yüklenecek. Emin misin?',
-          'delete-tx': 'Bu işlem silinsin mi?',
-          'delete-debt': 'Bu borç/alacak kaydı silinsin mi?',
-          'delete-account': 'Bu hesap silinsin mi?',
-          'exec-rec': 'Bu ödeme hesaptan düşülsün mü?',
-          'restore-v4': 'Şu anki veriler eski sürümdeki verilerle değiştirilecek. Emin misin?'
+          'reset-demo': t('confirmResetDemo'),
+          'delete-tx': t('confirmDeleteTx'),
+          'delete-debt': t('confirmDeleteDebt'),
+          'complete-debt': t('confirmCompleteDebt'),
+          'delete-account': t('confirmDeleteAcc'),
+          'exec-rec': t('confirmExecRec'),
+          'restore-v4': t('confirmRestoreV4')
         };
         if (questions[action] && !window.confirm(questions[action])) return;
 
-        if (action === 'open-quick-menu') openQuickMenu();
-        else if (action === 'open-rate') openRateModal();
-        else if (action === 'toggle-currency') {
+        if (action === 'close-whats-new') closeModal();
+        else if (action === 'open-quick-menu') openQuickMenu();
+        else if (action === 'open-rate') openRateModal('');
+        else if (action === 'fetch-live-rate') fetchLiveEurTryRate();
+        else if (action === 'toggle-lang') {
+          state.lang = state.lang === 'en' ? 'tr' : 'en';
+          saveState(state);
+          render();
+        } else if (action === 'toggle-currency') {
           state.displayCurrency = state.displayCurrency === 'TRY' ? 'EUR' : 'TRY';
           saveState(state);
           render();
         } else if (action === 'go-debts') switchTab('debts');
+        else if (action === 'open-limit') openLimitModal();
+        else if (action === 'limit-curr') {
+          draftLimitCurrency = el.dataset.curr;
+          document.querySelectorAll('#modalContent .pill-tab').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.curr === draftLimitCurrency);
+          });
+        } else if (action === 'save-limit') saveLimit();
+        else if (action === 'remove-limit') {
+          state.monthlyLimit = 0;
+          saveState(state);
+          closeModal();
+          render();
+        } else if (action === 'new-transfer') openTransferModal();
+        else if (action === 'save-transfer') saveTransfer();
         else if (action === 'edit-account') openAccountModal(el.dataset.id);
         else if (action === 'open-cat') openCategoryDetail(el.dataset.id);
         else if (action === 'open-tx') openTxDetail(el.dataset.id);
         else if (action === 'new-debt') openDebtModal(el.dataset.type || 'owed');
+        else if (action === 'edit-debt') openEditDebtModal(el.dataset.id);
+        else if (action === 'complete-debt') completeDebtImmediately(el.dataset.id);
         else if (action === 'set-debt-tab') {
           debtTabMode = el.dataset.mode;
           render();
@@ -2289,6 +3473,15 @@
             saveState(state);
             render();
           }
+        } else if (action === 'toggle-auto-rate') {
+          state.autoRate = state.autoRate === false;
+          saveState(state);
+          render();
+          if (state.autoRate !== false) autoRefreshRate();
+        } else if (action === 'toggle-debt-stats') {
+          state.includeDebtInStats = state.includeDebtInStats === false;
+          saveState(state);
+          render();
         } else if (action === 'toggle-theme') {
           state.theme = state.theme === 'dark' ? 'light' : 'dark';
           applyTheme();
@@ -2299,12 +3492,17 @@
         else if (action === 'export-json') exportJSON();
         else if (action === 'import-json') document.getElementById('importFileInput').click();
         else if (action === 'reset-demo') {
-          saveState(getSeedData());
+          const keepLang = state.lang;
+          const fresh = getSeedData();
+          fresh.lang = keepLang;
+          fresh.seenVersion = state.seenVersion;
+          saveState(fresh);
           applyTheme();
           render();
         } else if (action === 'restore-v4') {
           const old = readV4();
           if (old) {
+            old.seenVersion = state.seenVersion;
             saveState(old);
             applyTheme();
             render();
@@ -2329,8 +3527,19 @@
         else if (action === 'add-sub') addSubCategory(el.dataset.id);
         else if (action === 'debt-type') {
           draftDebtType = el.dataset.type;
-          renderDebtModalForm();
-        } else if (action === 'save-debt') saveDebt();
+          const editId = el.dataset.editId;
+          const existing = editId ? (state.debts || []).find(d => d.id === editId) : null;
+          renderDebtModalForm(existing);
+        } else if (action === 'toggle-debt-create-sync') {
+          syncAccountOnDebtCreate = !syncAccountOnDebtCreate;
+          const wrap = document.getElementById('debtCreateAccWrap');
+          const lbl = document.getElementById('createSyncCheckLabel');
+          if (wrap) wrap.style.display = syncAccountOnDebtCreate ? 'block' : 'none';
+          if (lbl) {
+            lbl.textContent = syncAccountOnDebtCreate ? t('onLabel') : t('offLabel');
+            lbl.classList.toggle('primary', syncAccountOnDebtCreate);
+          }
+        } else if (action === 'save-debt') saveDebt(el.dataset.editId || '');
         else if (action === 'fill-debt-full') {
           const inp = document.getElementById('debtPayInput');
           if (inp) inp.value = el.dataset.val;
@@ -2339,7 +3548,10 @@
           const wrap = document.getElementById('debtAccWrap');
           const lbl = document.getElementById('syncCheckLabel');
           if (wrap) wrap.style.display = syncAccountOnDebtPay ? 'block' : 'none';
-          if (lbl) lbl.textContent = syncAccountOnDebtPay ? 'Açık' : 'Kapalı';
+          if (lbl) {
+            lbl.textContent = syncAccountOnDebtPay ? t('onLabel') : t('offLabel');
+            lbl.classList.toggle('primary', syncAccountOnDebtPay);
+          }
         } else if (action === 'pay-debt') recordDebtPayment(el.dataset.id);
         else if (action === 'delete-debt') {
           state.debts = (state.debts || []).filter(d => d.id !== el.dataset.id);
@@ -2367,6 +3579,8 @@
           const val = parseFloat(document.getElementById('rateInput').value);
           if (val && val > 0) {
             state.eurRate = val;
+            state.eurRateUpdatedAt = Date.now();
+            state.eurRateSource = 'manual';
             saveState(state);
             closeModal();
             render();
@@ -2383,6 +3597,9 @@
             const parsed = JSON.parse(ev.target.result);
             if (parsed && Array.isArray(parsed.accounts) && Array.isArray(parsed.categories)) {
               if (!Array.isArray(parsed.debts)) parsed.debts = [];
+              if (!parsed.lang) parsed.lang = 'tr';
+              if (parsed.monthlyLimit === undefined) parsed.monthlyLimit = 0;
+              if (!parsed.monthlyLimitCurrency) parsed.monthlyLimitCurrency = 'TRY';
               saveState(parsed);
               applyTheme();
               render();
@@ -2393,6 +3610,11 @@
       });
 
       render();
+      showWhatsNewOnce();
+      autoRefreshRate();
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') autoRefreshRate();
+      });
     })();
   </script>
 </body>
